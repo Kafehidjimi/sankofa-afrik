@@ -1,0 +1,1 @@
+export function Footer() { return <footer className="bg-sankofa-black px-6 py-10 text-center text-white/70">SANKOFA AFRIK — Marketplace immobilière, investissement, copropriété et tontine digitale.</footer>; }

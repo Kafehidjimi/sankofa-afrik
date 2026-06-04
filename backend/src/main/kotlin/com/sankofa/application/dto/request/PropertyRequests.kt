@@ -1,0 +1,78 @@
+package com.sankofa.application.dto.request
+
+import com.sankofa.domain.enums.OperationType
+import com.sankofa.domain.enums.PropertyType
+import com.sankofa.domain.enums.PropertyCondition
+import java.math.BigDecimal
+
+data class PropertyCreateRequest(
+    val title: String,
+    val description: String? = null,
+    val propertyType: PropertyType,
+    val operationType: OperationType,
+    val price: BigDecimal,
+    val surface: BigDecimal? = null,
+    val city: String? = null,
+    val district: String? = null,
+    val address: String? = null,
+    val latitude: BigDecimal? = null,
+    val longitude: BigDecimal? = null,
+    val mainImageUrl: String? = null,
+    val videoUrl: String? = null,
+    val details: Map<String, Any?>? = null,
+    val condition: PropertyCondition = PropertyCondition.NEW,
+    val eligibleCopropriete: Boolean = false,
+    val eligibleInvestissement: Boolean = false,
+    val bedrooms: Int? = null,
+    val bathrooms: Int? = null,
+    val parkingSpaces: Int? = null,
+    val expectedRoi: BigDecimal? = null,
+    val dossierFees: BigDecimal = BigDecimal("100000"),
+    val notaryFees: BigDecimal = BigDecimal.ZERO,
+    val advanceRate: BigDecimal = BigDecimal("10.00"),
+    val totalShares: Int? = null,
+    val availableShares: Int? = null,
+    val sharePrice: BigDecimal? = null,
+    val fundingTarget: BigDecimal? = null,
+    val fundingCollected: BigDecimal? = null,
+    val monthlyContribution: BigDecimal? = null,
+    val maxMembers: Int? = null,
+    val membersCount: Int? = null,
+    val isFeatured: Boolean = false,
+    val isPublished: Boolean = false
+)
+
+data class PropertyUpdateRequest(
+    val title: String? = null,
+    val propertyType: PropertyType? = null,
+    val operationType: OperationType? = null,
+    val description: String? = null,
+    val price: BigDecimal? = null,
+    val surface: BigDecimal? = null,
+    val city: String? = null,
+    val district: String? = null,
+    val address: String? = null,
+    val mainImageUrl: String? = null,
+    val videoUrl: String? = null,
+    val details: Map<String, Any?>? = null,
+    val condition: PropertyCondition? = null,
+    val eligibleCopropriete: Boolean? = null,
+    val eligibleInvestissement: Boolean? = null,
+    val bedrooms: Int? = null,
+    val bathrooms: Int? = null,
+    val parkingSpaces: Int? = null,
+    val expectedRoi: BigDecimal? = null,
+    val dossierFees: BigDecimal? = null,
+    val notaryFees: BigDecimal? = null,
+    val advanceRate: BigDecimal? = null,
+    val totalShares: Int? = null,
+    val availableShares: Int? = null,
+    val sharePrice: BigDecimal? = null,
+    val fundingTarget: BigDecimal? = null,
+    val fundingCollected: BigDecimal? = null,
+    val monthlyContribution: BigDecimal? = null,
+    val maxMembers: Int? = null,
+    val membersCount: Int? = null,
+    val isFeatured: Boolean? = null,
+    val isPublished: Boolean? = null
+)
