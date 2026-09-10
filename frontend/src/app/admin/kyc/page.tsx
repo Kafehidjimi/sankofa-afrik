@@ -9,6 +9,7 @@ import {
   requestKycComplement,
   type KycDocument,
 } from '@/features/kyc/services/kycService';
+import { API_ORIGIN } from '@/lib/api';
 
 export default function AdminKycPage() {
   const [documents, setDocuments] = useState<KycDocument[]>([]);
@@ -154,8 +155,8 @@ async function handleComplement(id: string) {
                         <a
                         href={
                             doc.fileUrl.startsWith('/api')
-                                ? `http://localhost:8080${doc.fileUrl}`
-                                : `http://localhost:8080/api/files/kyc/${doc.fileName}`
+                                ? `${API_ORIGIN}${doc.fileUrl}`
+                                : `${API_ORIGIN}/api/files/kyc/${doc.fileName}`
                             }
                         target="_blank"
                         className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-black text-sankofa-blue hover:bg-slate-50"

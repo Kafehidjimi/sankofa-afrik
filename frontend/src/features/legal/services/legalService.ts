@@ -1,4 +1,4 @@
-import { api } from '@/lib/api';
+import { api, API_ORIGIN } from '@/lib/api';
 
 export type LegalSignature = {
   id: string;
@@ -65,7 +65,7 @@ export async function latestAudit(): Promise<AuditLog[]> {
 }
 
 export function legalDocumentPdfUrl(id: string) {
-  return `http://localhost:8080/api/legal/documents/${id}/pdf`;
+  return `${API_ORIGIN}/api/legal/documents/${id}/pdf`;
 }
 
 export async function listContracts(): Promise<LegalDocument[]> {

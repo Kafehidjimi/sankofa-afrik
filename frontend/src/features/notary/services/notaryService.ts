@@ -1,4 +1,4 @@
-import { api } from '@/lib/api';
+import { api, API_ORIGIN } from '@/lib/api';
 
 export type Notary = {
   id: string;
@@ -169,5 +169,5 @@ export async function signNotaryAssignment(
 }
 
 export function notaryContractPdfUrl(assignmentId: string) {
-  return `http://localhost:8080/api/notary/contracts/${assignmentId}/pdf`;
+  return `${API_ORIGIN}/api/notary/contracts/${assignmentId}/pdf`;
 }
