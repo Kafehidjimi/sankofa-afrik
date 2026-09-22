@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  Activity,
   BarChart3,
   Bell,
   Building2,
@@ -14,6 +13,7 @@ import {
   HelpCircle,
   Home,
   LogOut,
+  PiggyBank,
   Search,
   Settings,
   ShieldCheck,
@@ -27,7 +27,7 @@ const menu = [
   { label: 'Investissements', href: '/admin/investments', icon: BarChart3 },
   { label: 'Copropriétés', href: '/admin/coproprietes', icon: HandCoins },
   { label: 'AG Copropriété', href: '/admin/coproprietes/assemblees', icon: FileCheck2 },
-  { label: 'Tontines', href: '/admin/tontines', icon: Activity },
+ { label: 'Épargne Pierre', href: '/admin/epargne-pierre', icon: PiggyBank },
   { label: 'Paiements', href: '/admin/payments', icon: CreditCard },
   { label: 'Documents', href: '/admin/kyc', icon: FileCheck2 },
   { label: 'Notaires', href: '/admin/notaries', icon: ShieldCheck },

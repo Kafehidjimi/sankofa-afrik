@@ -4,7 +4,6 @@ import { useEffect } from 'react';
 import { getStoredUser, isAdminUser } from '@/lib/auth';
 import { LogoutButton } from '@/components/dashboard/LogoutButton';
 import {
-  Activity,
   AlertCircle,
   BarChart3,
   Bell,
@@ -19,6 +18,7 @@ import {
   Menu,
   MessageSquareText,
   MoreHorizontal,
+  PiggyBank,
   Search,
   Settings,
   ShieldCheck,
@@ -31,7 +31,7 @@ const menu = [
   { label: "Biens", icon: Building2 },
   { label: "Investissements", icon: BarChart3 },
   { label: "Copropriétés", icon: HandCoins },
-  { label: "Tontines", icon: Activity },
+  { label: "Épargne Pierre", icon: PiggyBank },
   { label: "Paiements", icon: CreditCard },
   { label: "Documents", icon: FileCheck2 },
   { label: "Notaires", icon: ShieldCheck },
@@ -147,10 +147,10 @@ return (
         <span>30%</span>
       </div>
 
-      <div className="flex items-center justify-between gap-8">
+            <div className="flex items-center justify-between gap-8">
         <span className="flex items-center gap-3">
           <span className="h-3 w-3 rounded-full bg-[#ef1d2d]" />
-          Tontines
+          Épargne Pierre
         </span>
         <span>20%</span>
       </div>

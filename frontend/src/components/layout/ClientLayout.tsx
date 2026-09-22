@@ -25,7 +25,7 @@ const items = [
   { label: 'Mes achats', href: '/mes-achats', icon: Building2 },
   { label: 'Mes investissements', href: '/mes-investissements', icon: TrendingUp },
   { label: 'Mes copropriétés', href: '/mon-espace-copropriete', icon: Users },
-  { label: 'Mes tontines', href: '/mes-tontines', icon: Users },
+  { label: 'Épargne Pierre', href: '/epargne-pierre', icon: Wallet },
   { label: 'Mes revenus', href: '/mes-revenus', icon: Landmark },
   { label: 'Mes paiements', href: '/mes-paiements', icon: CreditCard },
   { label: 'Comptes séquestres', href: '/mes-comptes-sequestres', icon: Lock },

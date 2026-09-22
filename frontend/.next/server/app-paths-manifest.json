@@ -1,9 +1,0 @@
-{
-  "/page": "app/page.js",
-  "/mes-comptes-sequestres/page": "app/mes-comptes-sequestres/page.js",
-  "/services/page": "app/services/page.js",
-  "/marketplace/page": "app/marketplace/page.js",
-  "/qui-sommes-nous/page": "app/qui-sommes-nous/page.js",
-  "/dashboard/page": "app/dashboard/page.js",
-  "/login/page": "app/login/page.js"
-}

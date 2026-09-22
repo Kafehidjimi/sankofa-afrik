@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BarChart3, Building2, HandCoins, Home, Play, Plus, RefreshCw, ShieldCheck, TrendingUp, Users } from "lucide-react";
+import { BarChart3, Building2, HandCoins, Home, Play, Plus, ShieldCheck, TrendingUp, Users, Wallet } from "lucide-react";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { Footer } from "@/components/layout/Footer";
 import { getPublicCms } from "@/features/cms/services/cmsService";
@@ -11,21 +11,26 @@ const fallbackSlides=[
  {title:"Investissez, devenez propriétaire", subtitle:"Achetez, investissez et construisez votre patrimoine immobilier avec Sankofa Afrik.", imageUrl:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=2400&auto=format&fit=crop", ctaLabel:"Découvrir les biens", ctaUrl:"/marketplace"}
 ];
 
-const defaultServices=[
- {title:"Achat immobilier",description:"Achetez seul votre bien immobilier en toute sécurité.", icon:"Home"},
- {title:"Investissement immobilier",description:"Investissez dans des projets immobiliers structurés.", icon:"TrendingUp"},
- {title:"Copropriété",description:"Gérez lots, charges et assemblées générales.", icon:"Users"},
- {title:"Tontine immobilière",description:"Accédez progressivement à la propriété.", icon:"RefreshCw"}
+const defaultServices = [
+  { title: "Achat immobilier",          description: "Achetez seul votre bien immobilier en toute sécurité.",                                    icon: "Home"       },
+  { title: "Investissement immobilier", description: "Investissez dans des projets immobiliers structurés.",                                      icon: "TrendingUp" },
+  { title: "Copropriété",              description: "Gérez lots, charges et assemblées générales.",                                               icon: "Users"      },
+  { title: "Épargne Pierre",           description: "Épargnez progressivement pour accéder à la propriété immobilière en toute sécurité.",       icon: "Wallet"     },
 ];
 
-const icons:any={Home,TrendingUp,Users,RefreshCw,ShieldCheck,Building2,HandCoins,BarChart3};
+const icons:any={Home,TrendingUp,Users,Wallet,ShieldCheck,Building2,HandCoins,BarChart3};
 
 export default function HomePage(){
  const [cms,setCms]=useState<any>({});
  useEffect(()=>{getPublicCms().then(setCms).catch(()=>setCms({}));},[]);
  const slides=cms.sliders?.length?cms.sliders:fallbackSlides;
  const hero=slides[0];
- const services=cms.services?.length?cms.services:defaultServices;
+  const allServices = cms.services?.length ? cms.services : defaultServices;
+ const services = allServices.map((s: any) =>
+   s.title === 'Tontine immobilière'
+     ? { ...s, title: 'Épargne Pierre', description: 'Épargnez progressivement pour accéder à la propriété immobilière en toute sécurité.', icon: 'Wallet' }
+     : s
+ );
  const stats=[{i:Building2,v:"450+",t:"Biens disponibles"},{i:HandCoins,v:"3,5 Mds+",t:"FCFA investis"},{i:Users,v:"1200+",t:"Investisseurs"},{i:ShieldCheck,v:"98%",t:"Taux de satisfaction"},{i:BarChart3,v:"250 M+",t:"Revenus distribués"}];
 
  return <><PublicHeader/><main className="sankofa-page">
@@ -38,7 +43,7 @@ export default function HomePage(){
    <div className="hero-content relative z-10 flex min-h-[680px] items-center">
     <div className="hero-copy max-w-[760px]">
      <h1 className="hero-title text-[64px] font-black leading-[1.08] tracking-[-1.8px]">{hero.title || "Investissez, devenez propriétaire"}<br/><span className="text-sankofa-red">avec Sankofa Afrik.</span></h1>
-     <p className="mt-9 max-w-[680px] text-[19px] font-bold leading-[1.65] text-white/95">{hero.subtitle || "La plateforme immobilière sécurisée qui vous permet d’acheter, d’investir, de devenir copropriétaire ou d’accéder à la propriété grâce à la tontine."}</p>
+     <p className="mt-9 max-w-[680px] text-[19px] font-bold leading-[1.65] text-white/95">{hero.subtitle || "La plateforme immobilière sécurisée qui vous permet d'acheter, d'investir, de devenir copropriétaire ou d'épargner pour accéder à la propriété."}</p>
      <div className="mt-9 flex flex-wrap gap-5">
       <Link className="btn-red" href={hero.ctaUrl || "/marketplace"}>{hero.ctaLabel || "Découvrir les biens"}</Link>
       <Link className="btn-outline-white" href="/comment-ca-marche">Comment ça marche <Play size={15} className="ml-4 fill-white"/></Link>

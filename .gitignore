@@ -1,0 +1,52 @@
+# =========================
+# FRONTEND - Next.js
+# =========================
+
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.turbo/
+
+# Logs
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+
+# Environment variables
+frontend/.env
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+
+# =========================
+# BACKEND - Gradle / Kotlin
+# =========================
+
+backend/.gradle/
+backend/build/
+backend/.kotlin/
+
+# =========================
+# IDE
+# =========================
+
+.idea/
+.vscode/
+*.iml
+
+# =========================
+# OS
+# =========================
+
+.DS_Store
+Thumbs.db
+
+# =========================
+# Environment
+# =========================
+
+.env
+.env.local
+.env.*.local
