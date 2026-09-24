@@ -2,22 +2,22 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Bell, Building2, CreditCard, FileText, Gauge, HandCoins, HelpCircle, Home, Landmark, LockKeyhole, Menu, Search, TrendingUp, Users } from 'lucide-react';
+import { Bell, Building2, CreditCard, FileText, Gauge, HandCoins, HelpCircle, Home, Landmark, LockKeyhole, Menu, PiggyBank, Search, TrendingUp, Users } from 'lucide-react';
 import { getStoredUser, isAdminUser, type SankofaUser } from '@/lib/auth';
 import { LogoutButton } from './LogoutButton';
 
 const menu = [
-  { label: 'Dashboard', href: '/dashboard', icon: Gauge, active: true },
-  { label: 'Marketplace', href: '/marketplace', icon: Home },
-  { label: 'Mes achats', href: '/mes-achats', icon: Building2 },
-  { label: 'Mes investissements', href: '/dashboard', icon: TrendingUp },
-  { label: 'Mes copropriétés', href: '/mon-espace-copropriete', icon: HandCoins },
-  { label: 'Mes tontines', href: '/dashboard', icon: Users },
-  { label: 'Mes revenus', href: '/dashboard', icon: Landmark },
-  { label: 'Mes paiements', href: '/mes-paiements', icon: CreditCard },
-  { label: 'Comptes séquestres', href: '/mes-comptes-sequestres', icon: LockKeyhole },
-  { label: 'Mes documents', href: '/mes-documents', icon: FileText },
-  { label: 'Support', href: '/dashboard', icon: HelpCircle },
+  { label: 'Dashboard',          href: '/dashboard',               icon: Gauge       },
+  { label: 'Marketplace',        href: '/marketplace',             icon: Home        },
+  { label: 'Mes achats',         href: '/mes-achats',              icon: Building2   },
+  { label: 'Mes investissements',href: '/mes-investissements',     icon: TrendingUp  },
+  { label: 'Mes copropriétés',   href: '/mon-espace-copropriete',  icon: HandCoins   },
+  { label: 'Épargne Pierre',     href: '/epargne-pierre',          icon: PiggyBank   },
+  { label: 'Mes revenus',        href: '/mes-revenus',             icon: Landmark    },
+  { label: 'Mes paiements',      href: '/mes-paiements',           icon: CreditCard  },
+  { label: 'Comptes séquestres', href: '/mes-comptes-sequestres',  icon: LockKeyhole },
+  { label: 'Mes documents',      href: '/mes-documents',           icon: FileText    },
+  { label: 'Support',            href: '/support',                 icon: HelpCircle  },
 ];
 
 export function ClientDashboardShell({ children, title = 'Dashboard Client' }: { children: React.ReactNode; title?: string }) {

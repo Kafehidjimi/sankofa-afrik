@@ -2,17 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Building2, FileCheck2, HandCoins, Home, Landmark, RefreshCw, ShieldCheck, TrendingUp, Users } from 'lucide-react';
+import { Building2, FileCheck2, HandCoins, Home, Landmark, ShieldCheck, TrendingUp, Users, Wallet } from 'lucide-react';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
 import { getPublicCms } from '@/features/cms/services/cmsService';
 
-const icons:any={Home,TrendingUp,Users,RefreshCw,ShieldCheck,Building2,HandCoins,Landmark,FileCheck2};
+const icons:any={Home,TrendingUp,Users,Wallet,ShieldCheck,Building2,HandCoins,Landmark,FileCheck2};
 const fallbackServices=[
  {title:'Acquisition immobilière',description:'Achat sécurisé de terrains, villas, appartements et immeubles avec dossier, notaire, contrat et compte séquestre.',icon:'Home',imageUrl:'https://images.unsplash.com/photo-1613490493576-7fde63acd811?q=80&w=1000&auto=format&fit=crop'},
  {title:'Investissement immobilier',description:'Souscription à des projets par parts, préfinancement foncier ou travaux contre lots avec suivi de collecte.',icon:'TrendingUp',imageUrl:'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?q=80&w=1000&auto=format&fit=crop'},
  {title:'Copropriété',description:'Gestion de lots, charges, appels de fonds, paiements, documents et assemblées générales.',icon:'Users',imageUrl:'https://images.unsplash.com/photo-1600607688969-a5bfcd646154?q=80&w=1000&auto=format&fit=crop'},
- {title:'Tontine immobilière',description:'Accession progressive à la propriété grâce à une tontine digitale structurée et traçable.',icon:'RefreshCw',imageUrl:'https://images.unsplash.com/photo-1560518883-ce09059eeffa?q=80&w=1000&auto=format&fit=crop'},
+ {title:'Épargne Pierre',description:'Épargnez collectivement chaque mois avec un groupe sécurisé pour accéder progressivement à la propriété immobilière.',icon:'Wallet',imageUrl:'https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?q=80&w=1000&auto=format&fit=crop'},
  {title:'Assistance notariale',description:'Affectation notaire, vérification juridique, rendez-vous, signatures et génération de contrats premium.',icon:'FileCheck2',imageUrl:'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?q=80&w=1000&auto=format&fit=crop'},
  {title:'Comptes séquestres',description:'Séparation des fonds client, suivi du reste à payer, paiements validés et traçabilité comptable.',icon:'Landmark',imageUrl:'https://images.unsplash.com/photo-1554224155-6726b3ff858f?q=80&w=1000&auto=format&fit=crop'},
 ];
@@ -24,7 +24,7 @@ export default function Page(){
  return <><PublicHeader/><main className="sankofa-page">
   <section className="relative overflow-hidden bg-white py-20">
    <div className="full-shell grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
-    <div><p className="text-xs font-black uppercase tracking-[0.35em] text-sankofa-red">Nos services</p><h1 className="mt-4 text-5xl font-black leading-tight text-sankofa-navy">Des solutions immobilières qui créent de la valeur.</h1><p className="mt-6 text-lg leading-8 text-slate-600">Sankofa accompagne l’achat, l’investissement, la copropriété, la tontine, les contrats et les paiements dans un environnement sécurisé.</p><Link href="/contact" className="btn-primary mt-7">Parler à un conseiller</Link></div>
+    <div><p className="text-xs font-black uppercase tracking-[0.35em] text-sankofa-red">Nos services</p><h1 className="mt-4 text-5xl font-black leading-tight text-sankofa-navy">Des solutions immobilières qui créent de la valeur.</h1><p className="mt-6 text-lg leading-8 text-slate-600">Sankofa accompagne l'achat, l'investissement, la copropriété, l'épargne pierre, les contrats et les paiements dans un environnement sécurisé.</p><Link href="/contact" className="btn-primary mt-7">Parler à un conseiller</Link></div>
     <div className="min-h-[360px] rounded-[36px] bg-cover bg-center shadow-xl" style={{backgroundImage:"url('https://images.unsplash.com/photo-1560518883-ce09059eeffa?q=80&w=1800&auto=format&fit=crop')"}} />
    </div>
   </section>
