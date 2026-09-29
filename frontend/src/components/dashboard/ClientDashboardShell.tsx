@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Bell, Building2, CreditCard, FileText, Gauge, HandCoins, HelpCircle, Home, Landmark, LockKeyhole, Menu, PiggyBank, Search, TrendingUp, Users } from 'lucide-react';
 import { getStoredUser, isAdminUser, type SankofaUser } from '@/lib/auth';
@@ -21,6 +22,7 @@ const menu = [
 ];
 
 export function ClientDashboardShell({ children, title = 'Dashboard Client' }: { children: React.ReactNode; title?: string }) {
+  const pathname = usePathname();
   const [user, setUser] = useState<SankofaUser | null>(null);
 
   useEffect(() => {
@@ -46,8 +48,9 @@ export function ClientDashboardShell({ children, title = 'Dashboard Client' }: {
           <nav className="space-y-1.5">
             {menu.map((item) => {
               const Icon = item.icon;
+              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
-                <Link key={item.label} href={item.href} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold transition ${item.active ? 'bg-white/12 text-white shadow-inner' : 'text-white/78 hover:bg-white/8 hover:text-white'}`}>
+                <Link key={item.label} href={item.href} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold transition ${active ? 'bg-white/12 text-white shadow-inner' : 'text-white/78 hover:bg-white/8 hover:text-white'}`}>
                   <Icon size={18} />
                   {item.label}
                 </Link>

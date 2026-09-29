@@ -31,6 +31,7 @@ export type AccountingEntry = {
 };
 
 export type AccountingEntryPayload = {
+  reference?: string;
   entryType: string;
   module: string;
   sourceReference?: string;
@@ -44,7 +45,23 @@ export type AccountingEntryPayload = {
   status?: string;
 };
 
+export type AccountingDashboard = {
+  totalIncome: number;
+  totalPending: number;
+  totalValidated: number;
+  totalRejected: number;
+  totalToPay: number;
+  totalSequestered: number;
+  totalSankofa: number;
+  byModule: { module: string; amount: number }[];
+  accounts: AccountingAccount[];
+  recentIncome: AccountingEntry[];
+  recentOutcome: AccountingEntry[];
+  journal: AccountingEntry[];
+};
+
 export type AccountingAccountPayload = {
+  reference?: string;
   name: string;
   accountType: string;
   module?: string;

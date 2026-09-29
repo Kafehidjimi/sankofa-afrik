@@ -20,18 +20,47 @@ const defaultServices = [
 
 const icons:any={Home,TrendingUp,Users,Wallet,ShieldCheck,Building2,HandCoins,BarChart3};
 
+function parseHomepageContent(value: unknown) {
+  if (typeof value !== 'string') return value && typeof value === 'object' ? value as Record<string, any> : {};
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return parsed && typeof parsed === 'object' ? parsed as Record<string, any> : {};
+  } catch {
+    return {};
+  }
+}
+
 export default function HomePage(){
  const [cms,setCms]=useState<any>({});
  useEffect(()=>{getPublicCms().then(setCms).catch(()=>setCms({}));},[]);
+ const homepageContent = parseHomepageContent(cms.settings?.homepageContent);
  const slides=cms.sliders?.length?cms.sliders:fallbackSlides;
- const hero=slides[0];
-  const allServices = cms.services?.length ? cms.services : defaultServices;
+ const configuredHero = homepageContent.hero || {};
+ const hero={
+   ...slides[0],
+   title: configuredHero.title || slides[0].title,
+   subtitle: configuredHero.subtitle || slides[0].subtitle,
+   ctaLabel: configuredHero.ctaPrimary || slides[0].ctaLabel,
+   secondaryCtaLabel: configuredHero.ctaSecondary,
+   socialProof: configuredHero.socialProof,
+ };
+  const allServices = homepageContent.services?.length
+    ? homepageContent.services
+    : cms.services?.length ? cms.services : defaultServices;
  const services = allServices.map((s: any) =>
    s.title === 'Tontine immobilière'
      ? { ...s, title: 'Épargne Pierre', description: 'Épargnez progressivement pour accéder à la propriété immobilière en toute sécurité.', icon: 'Wallet' }
      : s
  );
- const stats=[{i:Building2,v:"450+",t:"Biens disponibles"},{i:HandCoins,v:"3,5 Mds+",t:"FCFA investis"},{i:Users,v:"1200+",t:"Investisseurs"},{i:ShieldCheck,v:"98%",t:"Taux de satisfaction"},{i:BarChart3,v:"250 M+",t:"Revenus distribués"}];
+ const stats=homepageContent.stats?.length
+   ? homepageContent.stats.map((stat: any) => ({ i: icons[stat.icon] || Building2, v: stat.value, t: stat.label }))
+   : [{i:Building2,v:"450+",t:"Biens disponibles"},{i:HandCoins,v:"3,5 Mds+",t:"FCFA investis"},{i:Users,v:"1200+",t:"Investisseurs"},{i:ShieldCheck,v:"98%",t:"Taux de satisfaction"},{i:BarChart3,v:"250 M+",t:"Revenus distribués"}];
+ const whyUs = homepageContent.whyUs?.length ? homepageContent.whyUs : [
+   { title: 'Notaire', description: 'Un accompagnement notarial à chaque étape.' },
+   { title: 'Contrats digitaux', description: 'Des documents accessibles et traçables.' },
+   { title: 'Comptes séquestres', description: 'Des fonds suivis dans un cadre sécurisé.' },
+   { title: 'Paiements traçables', description: 'Un historique clair de vos paiements.' },
+ ];
 
  return <><PublicHeader/><main className="sankofa-page">
   <section className="hero-premium relative overflow-hidden text-white">
@@ -42,13 +71,13 @@ export default function HomePage(){
    <div className="brand-watermark"><img src="/brand/logo-mark.png" alt=""/></div>
    <div className="hero-content relative z-10 flex min-h-[680px] items-center">
     <div className="hero-copy max-w-[760px]">
-     <h1 className="hero-title text-[64px] font-black leading-[1.08] tracking-[-1.8px]">{hero.title || "Investissez, devenez propriétaire"}<br/><span className="text-sankofa-red">avec Sankofa Afrik.</span></h1>
+    <h1 className="hero-title text-[64px] font-black leading-[1.08] tracking-[-1.8px]">{configuredHero.title ? hero.title : <>{hero.title || "Investissez, devenez propriétaire"}<br/><span className="text-sankofa-red">avec Sankofa Afrik.</span></>}</h1>
      <p className="mt-9 max-w-[680px] text-[19px] font-bold leading-[1.65] text-white/95">{hero.subtitle || "La plateforme immobilière sécurisée qui vous permet d'acheter, d'investir, de devenir copropriétaire ou d'épargner pour accéder à la propriété."}</p>
      <div className="mt-9 flex flex-wrap gap-5">
       <Link className="btn-red" href={hero.ctaUrl || "/marketplace"}>{hero.ctaLabel || "Découvrir les biens"}</Link>
-      <Link className="btn-outline-white" href="/comment-ca-marche">Comment ça marche <Play size={15} className="ml-4 fill-white"/></Link>
+      <Link className="btn-outline-white" href="/comment-ca-marche">{hero.secondaryCtaLabel || 'Comment ça marche'} <Play size={15} className="ml-4 fill-white"/></Link>
      </div>
-     <div className="mt-11 flex items-center gap-6"><div className="flex -space-x-3">{[1,2,3,4].map((a)=><span key={a} className="grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-white text-xs font-black text-sankofa-navy">{a}</span>)}<span className="grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-sankofa-blue"><Plus size={20}/></span></div><p className="max-w-[310px] text-sm font-bold leading-tight text-white/95">Plus de 1200+ investisseurs nous font déjà confiance</p></div>
+    <div className="mt-11 flex items-center gap-6"><div className="flex -space-x-3">{[1,2,3,4].map((a)=><span key={a} className="grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-white text-xs font-black text-sankofa-navy">{a}</span>)}<span className="grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-sankofa-blue"><Plus size={20}/></span></div><p className="max-w-[310px] text-sm font-bold leading-tight text-white/95">{hero.socialProof || 'Plus de 1200+ investisseurs nous font déjà confiance'}</p></div>
     </div>
    </div>
   </section>
@@ -76,13 +105,13 @@ export default function HomePage(){
   <section className="bg-sankofa-navy py-20 text-white">
    <div className="full-shell grid gap-8 md:grid-cols-2">
     <div><p className="text-xs font-black uppercase tracking-[0.35em] text-sankofa-red">Sécurité</p><h2 className="mt-2 text-4xl font-black">Un parcours sécurisé de bout en bout</h2><p className="mt-5 text-white/75">Dossiers, contrats premium, notaires, comptes séquestres, paiements validés et audit global.</p></div>
-    <div className="grid gap-4 sm:grid-cols-2">{["Notaire","Contrats digitaux","Comptes séquestres","Paiements traçables"].map(x=><div key={x} className="rounded-2xl bg-white/8 p-5 font-black">{x}</div>)}</div>
+    <div className="grid gap-4 sm:grid-cols-2">{whyUs.map((item: any, index: number)=><div key={`${item.title}-${index}`} className="rounded-2xl bg-white/8 p-5"><p className="font-black">{item.title}</p><p className="mt-2 text-sm text-white/75">{item.description}</p></div>)}</div>
    </div>
   </section>
 
   <section className="full-shell py-20">
    <div className="grid gap-6 md:grid-cols-3">
-    {(cms.testimonials?.length?cms.testimonials:[]).slice(0,3).map((t:any)=><div key={t.id} className="rounded-3xl border bg-white p-6 shadow-sm"><p className="text-slate-600">“{t.description}”</p><p className="mt-4 font-black text-sankofa-navy">{t.name}</p><p className="text-sm text-slate-500">{t.title}</p></div>)}
+    {(homepageContent.testimonials?.length ? homepageContent.testimonials : cms.testimonials || []).slice(0,3).map((t:any, index:number)=><div key={t.id || index} className="rounded-3xl border bg-white p-6 shadow-sm"><p className="text-slate-600">“{t.text || t.description}”</p><p className="mt-4 font-black text-sankofa-navy">{t.name}</p><p className="text-sm text-slate-500">{t.role || t.title}</p></div>)}
    </div>
   </section>
  </main><Footer/></>

@@ -1,175 +1,239 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { Download, FileCheck2, PenLine, RefreshCw, ShieldCheck } from 'lucide-react';
-import { getStoredUser } from '@/lib/auth';
+import { useCallback, useEffect, useState } from 'react';
 import {
-  latestAudit,
-  legalDocumentPdfUrl,
-  listContracts,
-  signContractForSankofa,
-  type AuditLog,
+  FileText, Search, RefreshCw, CheckCircle2,
+  Clock, Download, XCircle, AlertCircle
+} from 'lucide-react';
+import {
+  listContracts, legalDocumentPdfUrl,
   type LegalDocument,
 } from '@/features/legal/services/legalService';
 
-function signatureStatus(doc: LegalDocument, party: 'CLIENT' | 'NOTARY' | 'SANKOFA') {
-  return doc.signatures.find((s) => s.party === party)?.status || 'PENDING';
+// ── Utilitaires ────────────────────────────────────────────
+function contractStatusLabel(status: string) {
+  if (status === 'DRAFT')     return 'Brouillon';
+  if (status === 'GENERATED') return 'Généré';
+  if (status === 'CLIENT_SIGNED') return 'Signé par le client';
+  if (status === 'NOTARY_SIGNED') return 'Signé par le notaire';
+  if (status === 'FULLY_SIGNED' || status === 'SIGNED') return 'Signé';
+  if (status === 'ARCHIVED')  return 'Archivé';
+  if (status === 'CANCELLED') return 'Annulé';
+  return status;
 }
 
-function signatureBadge(status: string) {
-  if (status === 'SIGNED') return 'bg-emerald-50 text-emerald-700';
-  if (status === 'REJECTED') return 'bg-red-50 text-red-700';
+function contractStatusClass(status: string) {
+  if (status === 'FULLY_SIGNED' || status === 'SIGNED') return 'bg-emerald-50 text-emerald-700';
+  if (status === 'GENERATED' || status === 'CLIENT_SIGNED' || status === 'NOTARY_SIGNED') return 'bg-blue-50 text-sankofa-blue';
+  if (status === 'CANCELLED') return 'bg-red-50 text-red-700';
+  if (status === 'ARCHIVED')  return 'bg-slate-100 text-slate-500';
   return 'bg-amber-50 text-amber-700';
 }
 
-function canSignSankofa(doc: LegalDocument) {
-  return signatureStatus(doc, 'CLIENT') === 'SIGNED'
-    && signatureStatus(doc, 'NOTARY') === 'SIGNED'
-    && signatureStatus(doc, 'SANKOFA') !== 'SIGNED';
+function contractStatusIcon(status: string) {
+  if (status === 'FULLY_SIGNED' || status === 'SIGNED') return <CheckCircle2 size={13} className="text-emerald-600"/>;
+  if (status === 'GENERATED') return <FileText     size={13} className="text-sankofa-blue"/>;
+  if (status === 'CLIENT_SIGNED' || status === 'NOTARY_SIGNED') return <Clock size={13} className="text-sankofa-blue"/>;
+  if (status === 'CANCELLED') return <XCircle      size={13} className="text-red-500"/>;
+  if (status === 'ARCHIVED')  return <XCircle      size={13} className="text-slate-400"/>;
+  return                             <AlertCircle  size={13} className="text-amber-500"/>;
 }
 
+function signaturePartyLabel(party: string) {
+  if (party === 'CLIENT') return 'Client';
+  if (party === 'NOTARY') return 'Notaire';
+  if (party === 'SANKOFA') return 'Sankofa';
+  return party;
+}
+
+// ── Page principale ────────────────────────────────────────
 export default function AdminContractsPage() {
   const [contracts, setContracts] = useState<LegalDocument[]>([]);
-  const [audit, setAudit] = useState<AuditLog[]>([]);
-  const [query, setQuery] = useState('');
-  const [status, setStatus] = useState('ALL');
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
+  const [loading, setLoading]     = useState(true);
+  const [error, setError]         = useState('');
+  const [search, setSearch]       = useState('');
+  const [filterStatus, setFilterStatus]   = useState('ALL');
 
-  async function load() {
-    const [docs, logs] = await Promise.all([
-      listContracts().catch(() => []),
-      latestAudit().catch(() => []),
-    ]);
-    setContracts(docs);
-    setAudit(logs);
+  function notifyError(text: string) {
+    setError(text);
+    setTimeout(() => setError(''), 4000);
   }
 
-  useEffect(() => { load(); }, []);
-
-  const filtered = useMemo(() => contracts.filter((doc) => {
-    const text = `${doc.reference} ${doc.title} ${doc.status}`.toLowerCase();
-    const matchesQuery = text.includes(query.toLowerCase());
-    const matchesStatus = status === 'ALL' || doc.status === status;
-    return matchesQuery && matchesStatus;
-  }), [contracts, query, status]);
-
-  async function handleSankofaSignature(doc: LegalDocument) {
-    const user = getStoredUser();
-    setMessage('');
-    setError('');
-    if (!canSignSankofa(doc)) {
-      setError('La signature Sankofa est disponible uniquement après signature du client et du notaire.');
-      return;
-    }
-    if (!confirm('Confirmer la signature Sankofa de ce contrat ?')) return;
+  const load = useCallback(async () => {
+    setLoading(true);
     try {
-      await signContractForSankofa(doc.id, `SIGNATURE_SANKOFA_${user?.firstName || 'ADMIN'}_${new Date().toISOString()}`, user?.id);
-      setMessage('Contrat signé par Sankofa. Le compte séquestre est activé automatiquement si les trois signatures sont complètes.');
-      await load();
-    } catch (err: any) {
-      setError(err?.response?.data?.message || err?.response?.data || 'Impossible de signer ce contrat pour Sankofa.');
+      const data = await listContracts();
+      setContracts(data || []);
+    } catch {
+      notifyError('Impossible de charger les contrats.');
+    } finally {
+      setLoading(false);
     }
-  }
+  }, []);
 
-  return <div className="space-y-6">
-    <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-      <div>
-        <h1 className="text-3xl font-black text-sankofa-navy">Contrats</h1>
-        <p className="text-slate-500">Validation finale Sankofa, suivi des signatures et activation du compte séquestre.</p>
-      </div>
-      <button onClick={load} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-black text-sankofa-blue">
-        <RefreshCw size={16}/> Actualiser
-      </button>
-    </div>
+  useEffect(() => { load(); }, [load]);
 
-    {message && <div className="rounded-xl bg-emerald-50 p-4 text-sm font-black text-emerald-700">{message}</div>}
-    {error && <div className="rounded-xl bg-red-50 p-4 text-sm font-black text-red-700">{error}</div>}
+  // ── Filtres ──
+  const filtered = contracts.filter(c => {
+    const matchSearch = !search ||
+      c.reference?.toLowerCase().includes(search.toLowerCase()) ||
+      c.title?.toLowerCase().includes(search.toLowerCase()) ||
+      c.purchaseId?.toLowerCase().includes(search.toLowerCase()) ||
+      c.assignmentId?.toLowerCase().includes(search.toLowerCase());
+    const matchStatus = filterStatus === 'ALL' || c.status === filterStatus;
+    return matchSearch && matchStatus;
+  });
 
-    <div className="grid gap-4 md:grid-cols-4">
-      <div className="rounded-2xl bg-white p-5 shadow-sm">
-        <p className="text-xs font-bold uppercase text-slate-400">Contrats</p>
-        <p className="text-2xl font-black text-sankofa-navy">{contracts.length}</p>
-      </div>
-      <div className="rounded-2xl bg-white p-5 shadow-sm">
-        <p className="text-xs font-bold uppercase text-slate-400">Client signé</p>
-        <p className="text-2xl font-black text-sankofa-blue">{contracts.filter((d) => signatureStatus(d, 'CLIENT') === 'SIGNED').length}</p>
-      </div>
-      <div className="rounded-2xl bg-white p-5 shadow-sm">
-        <p className="text-xs font-bold uppercase text-slate-400">Notaire signé</p>
-        <p className="text-2xl font-black text-sankofa-blue">{contracts.filter((d) => signatureStatus(d, 'NOTARY') === 'SIGNED').length}</p>
-      </div>
-      <div className="rounded-2xl bg-white p-5 shadow-sm">
-        <p className="text-xs font-bold uppercase text-slate-400">Full signed</p>
-        <p className="text-2xl font-black text-emerald-700">{contracts.filter((d) => d.status === 'FULLY_SIGNED').length}</p>
-      </div>
-    </div>
+  // ── Stats ──
+  const generatedCount = contracts.filter(c => c.status === 'GENERATED').length;
+  const signedCount = contracts.filter(c => c.status === 'FULLY_SIGNED' || c.status === 'SIGNED').length;
+  const awaitingSignaturesCount = contracts.filter(c => c.signatures.some(signature => signature.status === 'PENDING')).length;
 
-    <div className="rounded-2xl bg-white p-5 shadow-sm">
-      <div className="mb-5 grid gap-3 md:grid-cols-[1fr_220px]">
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher référence, titre, statut..." className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold outline-none focus:border-sankofa-blue" />
-        <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold outline-none focus:border-sankofa-blue">
-          <option value="ALL">Tous les statuts</option>
+  return (
+    <div className="space-y-6">
+
+      {/* ── En-tête ── */}
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-xs font-black uppercase tracking-[0.28em] text-sankofa-red">
+            Administration
+          </p>
+          <h1 className="text-3xl font-black text-sankofa-navy">Contrats</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Consultez les contrats générés et l’état de leurs signatures.
+          </p>
+        </div>
+        <button onClick={load}
+          className="flex items-center gap-2 rounded-xl bg-sankofa-blue px-4 py-3 text-sm font-black text-white hover:opacity-90 transition">
+          <RefreshCw size={16}/> Actualiser
+        </button>
+      </div>
+
+      {error   && <p className="rounded-xl bg-red-50 p-3 font-bold text-red-700">❌ {error}</p>}
+
+      {/* ── Stats ── */}
+      <div className="grid gap-4 md:grid-cols-4">
+        {[
+          { label: 'Contrats',         value: `${contracts.length}`,        icon: FileText,    color: 'bg-blue-50 text-sankofa-blue'   },
+          { label: 'Générés',          value: `${generatedCount}`,          icon: Clock,       color: 'bg-amber-50 text-amber-600'     },
+          { label: 'Signés',           value: `${signedCount}`,             icon: CheckCircle2,color: 'bg-emerald-50 text-emerald-600' },
+          { label: 'Avec signature attendue', value: `${awaitingSignaturesCount}`, icon: AlertCircle, color: 'bg-slate-100 text-slate-600' },
+        ].map(stat => {
+          const Icon = stat.icon;
+          return (
+            <div key={stat.label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-slate-500">{stat.label}</p>
+                  <p className="mt-2 text-xl font-black text-sankofa-navy">{stat.value}</p>
+                </div>
+                <div className={`grid h-12 w-12 place-items-center rounded-2xl ${stat.color}`}>
+                  <Icon size={22}/>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* ── Filtres + Recherche ── */}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2">
+          <Search size={16} className="text-slate-400"/>
+          <input
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="Référence, client, bien, notaire..."
+            className="w-52 text-sm outline-none"
+          />
+        </div>
+        <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}
+          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold">
+          <option value="ALL">Tous statuts</option>
+          <option value="DRAFT">Brouillon</option>
           <option value="GENERATED">Généré</option>
-          <option value="CLIENT_SIGNED">Client signé</option>
-          <option value="NOTARY_SIGNED">Notaire signé</option>
-          <option value="FULLY_SIGNED">Complètement signé</option>
-          <option value="SIGNED">Signé ancien statut</option>
+          <option value="CLIENT_SIGNED">Signé par le client</option>
+          <option value="NOTARY_SIGNED">Signé par le notaire</option>
+          <option value="FULLY_SIGNED">Signé</option>
+          <option value="ARCHIVED">Archivé</option>
+          <option value="CANCELLED">Annulé</option>
         </select>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="text-xs uppercase text-slate-400">
-            <tr className="border-b">
-              <th className="py-3">Contrat</th>
-              <th className="py-3">Client</th>
-              <th className="py-3">Notaire</th>
-              <th className="py-3">Sankofa</th>
-              <th className="py-3">Statut</th>
-              <th className="py-3">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((doc) => <tr key={doc.id} className="border-b last:border-0">
-              <td className="py-4">
-                <p className="font-black text-sankofa-navy">{doc.reference}</p>
-                <p className="text-xs text-slate-500">{doc.title}</p>
-              </td>
-              {(['CLIENT', 'NOTARY', 'SANKOFA'] as const).map((party) => {
-                const sig = doc.signatures.find((s) => s.party === party);
-                return <td key={party} className="py-4">
-                  <span className={`rounded-full px-3 py-1 text-xs font-black ${signatureBadge(sig?.status || 'PENDING')}`}>{sig?.status || 'PENDING'}</span>
-                  {sig?.signedAt && <p className="mt-1 text-[11px] text-slate-400">{new Date(sig.signedAt).toLocaleString()}</p>}
-                </td>;
-              })}
-              <td className="py-4"><span className="rounded-full bg-slate-50 px-3 py-1 text-xs font-black text-slate-700">{doc.status}</span></td>
-              <td className="py-4">
-                <div className="flex flex-wrap gap-2">
-                  {canSignSankofa(doc) && <button onClick={() => handleSankofaSignature(doc)} className="inline-flex items-center gap-2 rounded-xl bg-sankofa-blue px-3 py-2 text-xs font-black text-white"><PenLine size={14}/> Signer Sankofa</button>}
-                  {doc.status === 'FULLY_SIGNED' && <span className="inline-flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-700"><ShieldCheck size={14}/> Juridiquement valide</span>}
-                  <a href={legalDocumentPdfUrl(doc.id)} target="_blank" className="inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-black text-sankofa-blue"><Download size={14}/> PDF</a>
-                </div>
-              </td>
-            </tr>)}
-          </tbody>
-        </table>
-        {filtered.length === 0 && <div className="p-8 text-center text-slate-500">Aucun contrat trouvé.</div>}
-      </div>
-    </div>
+      <p className="text-sm font-bold text-slate-500">
+        {filtered.length} contrat{filtered.length > 1 ? 's' : ''} affiché{filtered.length > 1 ? 's' : ''}
+      </p>
 
-    <div className="rounded-2xl bg-white p-5 shadow-sm">
-      <div className="mb-4 flex items-center gap-2">
-        <FileCheck2 className="text-sankofa-blue" />
-        <h2 className="text-lg font-black text-sankofa-navy">Derniers événements d’audit</h2>
-      </div>
-      <div className="space-y-3">
-        {audit.slice(0, 8).map((log) => <div key={log.id} className="rounded-xl bg-slate-50 p-3 text-sm">
-          <p className="font-black text-sankofa-navy">{log.action}</p>
-          <p className="text-xs text-slate-500">{new Date(log.createdAt).toLocaleString()} · {log.actorType} · {log.details}</p>
-        </div>)}
-        {audit.length === 0 && <p className="text-sm text-slate-500">Aucun audit disponible.</p>}
-      </div>
+      {/* ── Liste des contrats ── */}
+      {loading ? (
+        <p className="rounded-2xl border border-dashed p-8 text-center font-bold text-slate-400">
+          Chargement...
+        </p>
+      ) : filtered.length === 0 ? (
+        <p className="rounded-2xl border border-dashed p-8 text-center font-bold text-slate-400">
+          Aucun contrat dans cette catégorie.
+        </p>
+      ) : (
+        <div className="space-y-4">
+          {filtered.map(c => (
+            <div key={c.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+
+                {/* ── Infos contrat ── */}
+                <div className="flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-xs font-black text-slate-400">{c.reference}</p>
+                    <span className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-black ${contractStatusClass(c.status)}`}>
+                      {contractStatusIcon(c.status)}
+                      {contractStatusLabel(c.status)}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-1.5 text-lg font-black text-sankofa-navy">
+                    {c.title}
+                  </h3>
+
+                  <div className="mt-1 space-y-0.5 text-sm text-slate-500">
+                    <p>Dossier d’achat : <b className="text-sankofa-navy">{c.purchaseId.slice(0, 8)}</b></p>
+                    {c.assignmentId && <p>Affectation notaire : {c.assignmentId.slice(0, 8)}</p>}
+                  </div>
+                  {c.signatures.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {c.signatures.map(signature => (
+                        <span key={signature.id} className={`rounded-full px-2.5 py-1 text-xs font-bold ${signature.status === 'SIGNED' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
+                          {signaturePartyLabel(signature.party)} : {signature.status === 'SIGNED' ? 'signé' : 'en attente'}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* ── Date ── */}
+                <div className="text-right">
+                  <p className="text-xs text-slate-400">Créé le</p>
+                  <p className="font-bold text-slate-600">{new Date(c.createdAt).toLocaleDateString('fr-FR')}</p>
+                </div>
+              </div>
+
+              {/* ── Actions ── */}
+              <div className="mt-4 flex flex-wrap gap-2">
+                {/* Télécharger */}
+                {c.fileUrl && (
+                  <a
+                    href={legalDocumentPdfUrl(c.id)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-black text-slate-600 hover:bg-slate-50 transition"
+                  >
+                    <Download size={13}/> Télécharger
+                  </a>
+                )}
+
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
-  </div>;
+  );
 }

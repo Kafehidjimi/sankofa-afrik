@@ -83,3 +83,15 @@ export const sendCmsContact = async (payload: any) => (await api.post('/cms/cont
 export const getCmsContacts = async () => (await api.get('/cms/contacts')).data;
 export const getCmsSettings = async () => (await api.get('/cms/settings')).data;
 export const saveCmsSetting = async (key: string, value: string) => (await api.put(`/cms/settings/${key}`, { value })).data;
+
+const HOMEPAGE_CONTENT_KEY = 'homepageContent';
+
+export const getCmsContent = async () => {
+  const settings = await getCmsSettings();
+  const content = settings[HOMEPAGE_CONTENT_KEY];
+  if (typeof content !== 'string') return content ?? null;
+  return JSON.parse(content);
+};
+
+export const saveCmsContent = async (content: unknown) =>
+  saveCmsSetting(HOMEPAGE_CONTENT_KEY, JSON.stringify(content));

@@ -1,281 +1,356 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Building2, CreditCard, Home, ReceiptText } from 'lucide-react';
-import ClientLayout from '@/components/layout/ClientLayout';
+import { ClientDashboardShell } from '@/components/dashboard/ClientDashboardShell';
 import {
-  declareCoproPayment,
-  getOwnerDashboard,
-  money,
-} from '@/features/copropriete/services/coproprieteService';
+  Users, CreditCard, FileText, Building2,
+  CheckCircle2, Clock, AlertCircle
+} from 'lucide-react';
 import { getStoredUser } from '@/lib/auth';
+import { formatCurrency } from '@/features/property/services/propertyService';
+import {
+  getOwnerDashboard, declareCoproPayment,
+  type CoproFundCallLine, type CoproOwnerDashboard, type CoproPayment, type CoproprieteLot,
+} from '@/features/copropriete/services/coproprieteService';
 
-export default function MonEspaceCoproprietePage() {
-  const [data, setData] = useState<any>({
-    lots: [],
-    fundCalls: [],
-    payments: [],
-    totalDue: 0,
-    totalPaid: 0,
-    totalRemaining: 0,
-  });
+type CoproMembership = {
+  id: string;
+  coproprieteId: string;
+  coproprieteNom: string;
+  sharePercentage: number;
+  unitNumbers: string[];
+  outstandingCharges: number;
+  lots: CoproprieteLot[];
+  fundCallLines: CoproFundCallLine[];
+};
 
-  const [message, setMessage] = useState('');
+// ── Utilitaires ────────────────────────────────────────────
+function paymentStatusLabel(status: string) {
+  if (status === 'VALIDATED') return 'Payé';
+  if (status === 'PENDING') return 'En attente';
+  if (status === 'REJECTED') return 'Rejeté';
+  return status;
+}
 
-  const [pay, setPay] = useState({
-    fundCallLineId: '',
-    coproprieteId: '',
-    lotId: '',
-    ownerId: '',
-    amount: 0,
-    paymentMethod: 'BANK_TRANSFER',
-    proofUrl: '',
-  });
+function paymentStatusClass(status: string) {
+  if (status === 'VALIDATED') return 'bg-emerald-50 text-emerald-700';
+  if (status === 'REJECTED') return 'bg-red-50 text-red-700';
+  return 'bg-amber-50 text-amber-700';
+}
 
-  async function load() {
-    const user = getStoredUser();
-    const email = user?.email || 'admin@mail.com';
+function paymentStatusIcon(status: string) {
+  if (status === 'VALIDATED') return <CheckCircle2 size={13} className="text-emerald-600"/>;
+  if (status === 'REJECTED') return <AlertCircle size={13} className="text-red-500"/>;
+  return                           <Clock        size={13} className="text-amber-500"/>;
+}
 
-    const result = await getOwnerDashboard(email);
-    setData(result);
+// ── Page principale ────────────────────────────────────────
+export default function MonEspaceCopropriétéPage() {
+  const [memberships, setMemberships] = useState<CoproMembership[]>([]);
+  const [payments, setPayments]       = useState<CoproPayment[]>([]);
+  const [loading, setLoading]         = useState(true);
+  const [message, setMessage]         = useState('');
+  const [error, setError]             = useState('');
+  const [payMethod, setPayMethod]     = useState('WAVE');
+  const [paying, setPaying]           = useState<string | null>(null);
+  const [selected, setSelected]       = useState<CoproMembership | null>(null);
+  const [totals, setTotals]           = useState({ paid: 0, remaining: 0 });
 
-    const firstLine = result.fundCalls?.find((l: any) => Number(l.remainingAmount) > 0);
-    const firstLot = result.lots?.[0];
+  function applyDashboard(data: CoproOwnerDashboard) {
+    const grouped = new Map<string, CoproMembership>();
+    data.lots.forEach(lot => {
+      let membership = grouped.get(lot.coproprieteId);
+      if (!membership) {
+        membership = {
+          id: lot.coproprieteId,
+          coproprieteId: lot.coproprieteId,
+          coproprieteNom: lot.coproprieteName,
+          sharePercentage: 0,
+          unitNumbers: [],
+          outstandingCharges: 0,
+          lots: [],
+          fundCallLines: [],
+        };
+        grouped.set(lot.coproprieteId, membership);
+      }
+      membership.lots.push(lot);
+      membership.sharePercentage += Number(lot.quotePart || 0);
+      membership.unitNumbers.push(lot.lotReference);
+    });
 
-    if (firstLine || firstLot) {
-      setPay((p) => ({
-        ...p,
-        fundCallLineId: firstLine?.id || '',
-        coproprieteId: firstLot?.coproprieteId || p.coproprieteId,
-        lotId: firstLot?.id || p.lotId,
-        ownerId: firstLot?.ownerId || p.ownerId,
-        amount: Number(firstLine?.remainingAmount || firstLot?.monthlyCharge || 0),
-      }));
-    }
+    data.fundCalls.forEach(line => {
+      const membership = Array.from(grouped.values()).find(item =>
+        item.lots.some(lot => lot.lotReference === line.lotReference && (!line.ownerEmail || lot.ownerEmail === line.ownerEmail))
+      );
+      if (membership) {
+        membership.fundCallLines.push(line);
+        membership.outstandingCharges += Number(line.remainingAmount || 0);
+      }
+    });
+
+    const nextMemberships = Array.from(grouped.values());
+    setMemberships(nextMemberships);
+    setSelected(current => nextMemberships.find(item => item.id === current?.id) || nextMemberships[0] || null);
+    setPayments(data.payments || []);
+    setTotals({ paid: Number(data.totalPaid || 0), remaining: Number(data.totalRemaining || 0) });
+  }
+
+  function notify(text: string) {
+    setMessage(text);
+    setTimeout(() => setMessage(''), 3500);
+  }
+
+  function notifyError(text: string) {
+    setError(text);
+    setTimeout(() => setError(''), 4000);
   }
 
   useEffect(() => {
-    load().catch(() =>
-      setMessage('Aucune copropriété rattachée à votre compte pour le moment.')
-    );
+    const user = getStoredUser();
+    if (!user?.email) {
+      window.location.href = '/login';
+      return;
+    }
+
+    getOwnerDashboard(user.email).then(applyDashboard).catch(() => {
+      notifyError('Impossible de charger vos données de copropriété.');
+    }).finally(() => setLoading(false));
   }, []);
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setMessage('');
-
+  async function handlePay() {
+    const line = selected?.fundCallLines.find(item => Number(item.remainingAmount) > 0);
+    if (!selected || !line) {
+      notifyError('Aucune charge en attente pour cette copropriété.');
+      return;
+    }
+    const lot = selected.lots.find(item => item.lotReference === line.lotReference);
+    setPaying(line.id);
     try {
       await declareCoproPayment({
-        ...pay,
-        amount: Number(pay.amount),
-        fundCallLineId: pay.fundCallLineId || null,
-        ownerId: pay.ownerId || null,
-        lotId: pay.lotId || null,
+        fundCallLineId: line.id,
+        coproprieteId: selected.coproprieteId,
+        lotId: lot?.id,
+        ownerId: lot?.ownerId || undefined,
+        amount: Number(line.remainingAmount),
+        paymentMethod: payMethod,
       });
-
-      setMessage('Paiement déclaré. Il sera validé par l’administration.');
-      await load();
-    } catch (e: any) {
-      setMessage(e?.response?.data?.message || e?.response?.data || 'Déclaration impossible.');
+      notify('Paiement déclaré. Il sera validé par l\'administration.');
+      const user = getStoredUser();
+      if (user?.email) {
+        const dashboard = await getOwnerDashboard(user.email);
+        applyDashboard(dashboard);
+      }
+    } catch {
+      notifyError('Impossible de déclarer ce paiement.');
+    } finally {
+      setPaying(null);
     }
   }
 
+  // ── Stats ──
+  const totalShares    = memberships.reduce((s, m) => s + Number(m.sharePercentage || 0), 0);
+  const totalOutstanding = totals.remaining;
+  const totalPaid = totals.paid;
+
+  if (loading) {
+    return (
+      <ClientDashboardShell title="Mon espace copropriété">
+        <div className="flex h-64 items-center justify-center">
+          <p className="font-bold text-slate-400">Chargement de vos copropriétés...</p>
+        </div>
+      </ClientDashboardShell>
+    );
+  }
+
   return (
-    <ClientLayout>
-      <div className="mx-auto max-w-6xl space-y-6">
-        <div>
-          <h1 className="text-3xl font-black">Mes copropriétés</h1>
-          <p className="text-sm text-slate-500">
-            Lots, charges, appels de fonds et historique de paiements de copropriété.
-          </p>
+    <ClientDashboardShell title="Mon espace copropriété">
+      <div className="space-y-6">
+
+        {message && <p className="rounded-xl bg-emerald-50 p-3 font-bold text-emerald-700">✅ {message}</p>}
+        {error   && <p className="rounded-xl bg-red-50 p-3 font-bold text-red-700">❌ {error}</p>}
+
+        {/* ── Stats ── */}
+        <div className="grid gap-5 md:grid-cols-4">
+          {[
+            { label: 'Copropriétés',      value: `${memberships.length}`,    icon: Building2,  color: 'bg-blue-50 text-sankofa-blue'   },
+            { label: 'Quote-part totale', value: `${totalShares.toFixed(2)}%`,icon: Users,     color: 'bg-purple-50 text-purple-600'   },
+            { label: 'Total payé',        value: formatCurrency(totalPaid),   icon: CheckCircle2,color:'bg-emerald-50 text-emerald-600' },
+            { label: 'Charges en attente',value: formatCurrency(totalOutstanding), icon: Clock, color: totalOutstanding > 0 ? 'bg-amber-50 text-amber-600' : 'bg-slate-50 text-slate-400' },
+          ].map(stat => {
+            const Icon = stat.icon;
+            return (
+              <div key={stat.label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-slate-500">{stat.label}</p>
+                    <p className="mt-2 text-xl font-black text-sankofa-navy">{stat.value}</p>
+                  </div>
+                  <div className={`grid h-12 w-12 place-items-center rounded-2xl ${stat.color}`}>
+                    <Icon size={22}/>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
 
-        {message && (
-          <p className="rounded-xl bg-emerald-50 p-3 font-bold text-emerald-700">
-            {message}
-          </p>
-        )}
-
-        <div className="grid gap-4 md:grid-cols-3">
-          <Stat title="Total appelé" value={money(data.totalDue)} icon={ReceiptText} />
-          <Stat title="Total payé" value={money(data.totalPaid)} icon={CreditCard} />
-          <Stat title="Reste à payer" value={money(data.totalRemaining)} icon={Building2} />
-        </div>
-
-        <section className="grid gap-5 xl:grid-cols-[1fr_380px]">
-          <div className="space-y-5">
-            <Card title="Mes lots">
-              <div className="grid gap-3 md:grid-cols-2">
-                {data.lots?.length ? (
-                  data.lots.map((lot: any) => (
-                    <div
-                      key={lot.id}
-                      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-                    >
-                      <Home className="text-sankofa-blue" />
-                      <p className="mt-3 font-black">
-                        {lot.lotReference} — {lot.coproprieteName}
-                      </p>
-                      <p className="text-sm text-slate-500">
-                        {lot.lotType} · {lot.surface || 0} m² · {lot.status}
-                      </p>
-                      <p className="mt-2 font-black text-sankofa-green">
-                        Charge : {money(lot.monthlyCharge)}/mois
-                      </p>
-                    </div>
-                  ))
-                ) : (
-                  <Empty />
-                )}
-              </div>
-            </Card>
-
-            <Card title="Mes appels de fonds">
-              <div className="space-y-3">
-                {data.fundCalls?.length ? (
-                  data.fundCalls.map((line: any) => (
-                    <Row
-                      key={line.id}
-                      title={`${line.lotReference} — ${money(line.amount)}`}
-                      sub={line.ownerName || ''}
-                      right={`${money(line.remainingAmount)} restant · ${line.status}`}
-                    />
-                  ))
-                ) : (
-                  <Empty />
-                )}
-              </div>
-            </Card>
-
-            <Card title="Historique de mes paiements">
-              <div className="space-y-3">
-                {data.payments?.length ? (
-                  data.payments.map((p: any) => (
-                    <Row
-                      key={p.id}
-                      title={`${p.reference} — ${money(p.amount)}`}
-                      sub={`${p.paymentMethod} · ${p.lotReference || ''}`}
-                      right={p.status}
-                    />
-                  ))
-                ) : (
-                  <Empty />
-                )}
-              </div>
-            </Card>
+        {/* ── Aucune copropriété ── */}
+        {memberships.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+            <Building2 size={36} className="mx-auto text-slate-300 mb-3"/>
+            <p className="font-bold text-slate-500">Vous n'êtes membre d'aucune copropriété.</p>
+            <p className="mt-1 text-sm text-slate-400">
+              Parcourez la marketplace pour découvrir nos biens en copropriété.
+            </p>
           </div>
+        ) : (
+          <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
 
-          <Card title="Déclarer un paiement">
-            <form onSubmit={submit} className="space-y-3">
-              <label className="block">
-                <span className="text-sm font-bold text-slate-600">Appel de fonds</span>
-                <select
-                  value={pay.fundCallLineId}
-                  onChange={(e) => setPay({ ...pay, fundCallLineId: e.target.value })}
-                  className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-bold"
+            {/* ── Mes copropriétés ── */}
+            <div className="space-y-4">
+              <h2 className="text-lg font-black text-sankofa-navy">Mes copropriétés</h2>
+              {memberships.map(m => (
+                <div
+                  key={m.id}
+                  onClick={() => setSelected(m)}
+                  className={`cursor-pointer rounded-2xl border bg-white p-5 shadow-sm transition hover:-translate-y-0.5 ${
+                    selected?.id === m.id ? 'border-sankofa-green' : 'border-slate-200'
+                  }`}
                 >
-                  <option value="">Paiement libre</option>
-                  {data.fundCalls?.map((l: any) => (
-                    <option key={l.id} value={l.id}>
-                      {l.lotReference} - {money(l.remainingAmount)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <h3 className="text-lg font-black text-sankofa-navy">{m.coproprieteNom}</h3>
+                      <p className="text-sm text-slate-500">
+                        {m.lots.length} lot{m.lots.length > 1 ? 's' : ''}
+                      </p>
+                      <div className="mt-3 grid grid-cols-3 gap-2">
+                        <div className="rounded-xl bg-slate-50 p-2.5 text-center">
+                          <p className="text-xs text-slate-400">Quote-part</p>
+                          <p className="font-black text-sankofa-navy">{m.sharePercentage}%</p>
+                        </div>
+                        <div className="rounded-xl bg-slate-50 p-2.5 text-center">
+                          <p className="text-xs text-slate-400">Lots</p>
+                          <p className="font-black text-sankofa-navy">{m.unitNumbers.join(', ') || '—'}</p>
+                        </div>
+                        <div className="rounded-xl bg-slate-50 p-2.5 text-center">
+                          <p className="text-xs text-slate-400">Charges dues</p>
+                          <p className={`font-black ${Number(m.outstandingCharges) > 0 ? 'text-sankofa-red' : 'text-emerald-600'}`}>
+                            {formatCurrency(m.outstandingCharges)}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    {Number(m.outstandingCharges) > 0 && (
+                      <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-black text-amber-700">
+                        <AlertCircle size={11} className="mr-1 inline"/>
+                        Charges dues
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
 
-              <Input
-                label="Montant"
-                type="number"
-                value={pay.amount}
-                onChange={(v: any) => setPay({ ...pay, amount: Number(v) })}
-              />
+              {/* ── Historique paiements ── */}
+              {payments.length > 0 && (
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <h2 className="text-lg font-black text-sankofa-navy">
+                    <FileText size={18} className="mr-2 inline text-sankofa-blue"/>
+                    Historique des charges
+                  </h2>
+                  <div className="mt-4 space-y-3">
+                    {payments.map(p => (
+                      <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-4">
+                        <div>
+                          <p className="font-black text-sankofa-navy text-sm">{p.reference}</p>
+                          <p className="text-xs text-slate-500">
+                            {p.coproprieteName}{p.lotReference ? ` · Lot ${p.lotReference}` : ''}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <p className="font-black text-sankofa-green">{formatCurrency(p.amount)}</p>
+                          <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-black ${paymentStatusClass(p.status)}`}>
+                            {paymentStatusIcon(p.status)}
+                            {paymentStatusLabel(p.status)}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
-              <label className="block">
-                <span className="text-sm font-bold text-slate-600">Mode de paiement</span>
-                <select
-                  value={pay.paymentMethod}
-                  onChange={(e) => setPay({ ...pay, paymentMethod: e.target.value })}
-                  className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-bold"
-                >
-                  <option value="BANK_TRANSFER">Virement bancaire</option>
-                  <option value="CASH">Cash</option>
-                  <option value="ORANGE_MONEY">Orange Money</option>
-                  <option value="MTN_MONEY">MTN Money</option>
-                  <option value="WAVE">Wave</option>
-                </select>
-              </label>
-
-              <Input
-                label="Lien preuve de paiement"
-                value={pay.proofUrl}
-                onChange={(v: any) => setPay({ ...pay, proofUrl: v })}
-              />
-
-              <button className="btn-primary w-full justify-center">
-                Envoyer à l’administration
-              </button>
-
-              <p className="text-xs text-slate-500">
-                Le client ne valide jamais le paiement. Le statut changera après validation
-                admin ou API Mobile Money.
+            {/* ── Payer une charge ── */}
+            <aside className="h-max rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="text-lg font-black text-sankofa-navy">
+                <CreditCard size={18} className="mr-2 inline text-sankofa-blue"/>
+                Payer une charge
+              </h2>
+              <p className="mt-2 text-sm text-slate-500">
+                Déclarez votre paiement de charges. Il sera validé par l'administration.
               </p>
-            </form>
-          </Card>
-        </section>
+
+              <div className="mt-5 space-y-4">
+                <label className="block">
+                  <span className="text-sm font-bold text-slate-600">Copropriété</span>
+                  <select
+                    value={selected?.id || ''}
+                    onChange={e => {
+                      const m = memberships.find(x => x.id === e.target.value);
+                      setSelected(m || null);
+                    }}
+                    className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-bold"
+                  >
+                    {memberships.map(m => (
+                      <option key={m.id} value={m.id}>{m.coproprieteNom}</option>
+                    ))}
+                  </select>
+                </label>
+
+                {selected && Number(selected.outstandingCharges) > 0 && (
+                  <div className="rounded-xl bg-amber-50 p-3 text-sm">
+                    <p className="font-black text-amber-700">
+                      <AlertCircle size={13} className="mr-1 inline"/>
+                      Charges dues : {formatCurrency(selected.outstandingCharges)}
+                    </p>
+                  </div>
+                )}
+
+                <label className="block">
+                  <span className="text-sm font-bold text-slate-600">Moyen de paiement</span>
+                  <select
+                    value={payMethod}
+                    onChange={e => setPayMethod(e.target.value)}
+                    className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-bold"
+                  >
+                    <option value="WAVE">Wave</option>
+                    <option value="ORANGE_MONEY">Orange Money</option>
+                    <option value="MTN_MONEY">MTN Money</option>
+                    <option value="MOOV_MONEY">Moov Money</option>
+                    <option value="BANK_TRANSFER">Virement bancaire</option>
+                    <option value="CASH">Cash</option>
+                  </select>
+                </label>
+
+                <button
+                  onClick={() => {
+                    handlePay();
+                  }}
+                  disabled={Boolean(paying) || !selected || !selected.fundCallLines.some(line => Number(line.remainingAmount) > 0)}
+                  className="btn-primary w-full disabled:opacity-60"
+                >
+                  <CreditCard size={18} className="mr-2 inline"/>
+                  {paying ? 'Traitement...' : 'Déclarer le paiement'}
+                </button>
+
+                <p className="text-xs text-slate-400 text-center">
+                  Le paiement sera confirmé par l'administration après vérification.
+                </p>
+              </div>
+            </aside>
+          </div>
+        )}
       </div>
-    </ClientLayout>
-  );
-}
-
-function Stat({ title, value, icon: Icon }: any) {
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <Icon className="text-sankofa-blue" />
-      <p className="mt-3 text-sm text-slate-500">{title}</p>
-      <p className="mt-1 text-2xl font-black">{value}</p>
-    </div>
-  );
-}
-
-function Card({ title, children }: any) {
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <h2 className="mb-4 text-lg font-black">{title}</h2>
-      {children}
-    </div>
-  );
-}
-
-function Row({ title, sub, right }: any) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
-      <div>
-        <p className="font-black">{title}</p>
-        <p className="text-sm text-slate-500">{sub}</p>
-      </div>
-      <p className="font-black text-sankofa-green">{right}</p>
-    </div>
-  );
-}
-
-function Input({ label, value, onChange, type = 'text' }: any) {
-  return (
-    <label className="block">
-      <span className="text-sm font-bold text-slate-600">{label}</span>
-      <input
-        type={type}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-bold"
-      />
-    </label>
-  );
-}
-
-function Empty() {
-  return (
-    <div className="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm font-bold text-slate-500">
-      Aucune donnée.
-    </div>
+    </ClientDashboardShell>
   );
 }
