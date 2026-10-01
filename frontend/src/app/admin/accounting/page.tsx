@@ -48,7 +48,7 @@ function accountTypeLabel(type: string) {
   if (type === 'ESCROW')      return 'Séquestre';
   if (type === 'PROJECT')     return 'Projet';
   if (type === 'COPROPRIETE') return 'Copropriété';
-  if (type === 'TONTINE')     return 'Tontine';
+  if (type === 'TONTINE')     return 'Épargne Pierre';
   return type;
 }
 
@@ -433,7 +433,7 @@ export default function AdminAccountingPage() {
                   <option value="ESCROW">Séquestre</option>
                   <option value="PROJECT">Projet</option>
                   <option value="COPROPRIETE">Copropriété</option>
-                  <option value="TONTINE">Tontine</option>
+                  <option value="TONTINE">Épargne Pierre</option>
                 </select>
               </Field>
             </div>

@@ -17,14 +17,14 @@ function isCollectiveOperation(operationType?: string) {
 function operationTitle(operationType?: string) {
   if (operationType === 'COOWNERSHIP') return 'Achat de parts de copropriété';
   if (operationType === 'INVESTMENT') return 'Souscription investissement';
-  if (operationType === 'TONTINE') return 'Adhésion tontine immobilière';
+  if (operationType === 'TONTINE') return 'Adhésion Épargne Pierre';
   return 'Souscription';
 }
 
 function actionLabel(operationType?: string) {
   if (operationType === 'COOWNERSHIP') return 'Acheter mes parts';
   if (operationType === 'INVESTMENT') return 'Souscrire à ce projet';
-  if (operationType === 'TONTINE') return 'Rejoindre la tontine';
+  if (operationType === 'TONTINE') return 'Rejoindre l’Épargne Pierre';
   return 'Souscrire';
 }
 

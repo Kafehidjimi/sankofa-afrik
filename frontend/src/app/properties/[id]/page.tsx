@@ -6,7 +6,7 @@ import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
 import { formatCurrency, getProperty } from '@/features/property/services/propertyService';
 
-const operationLabels: Record<string, string> = { DIRECT_PURCHASE: 'Achat direct', COOWNERSHIP: 'Copropriété', INVESTMENT: 'Investissement', TONTINE: 'Tontine', MIXED: 'Mixte' };
+const operationLabels: Record<string, string> = { DIRECT_PURCHASE: 'Achat direct', COOWNERSHIP: 'Copropriété', INVESTMENT: 'Investissement', TONTINE: 'Épargne Pierre', MIXED: 'Mixte' };
 const propertyTypeLabels: Record<string, string> = { LAND: 'Terrain', AGRICULTURAL_LAND: 'Terrain agricole', HOUSE: 'Maison', VILLA: 'Villa', LOW_VILLA: 'Villa basse', DUPLEX: 'Villa duplex', APARTMENT: 'Appartement', BUILDING: 'Immeuble', RESIDENCE: 'Résidence / programme', COMMERCIAL_SPACE: 'Local commercial', OFFICE: 'Bureau', WAREHOUSE: 'Entrepôt' };
 const detailLabels: Record<string, string> = { lotissement: 'Lotissement', lotNumber: 'Numéro lot', landTitle: 'Titre foncier / ACD', isServiced: 'Viabilisé', roadAccess: 'Accès route', landUse: 'Usage prévu', village: 'Village / zone', cultureType: 'Usage agricole', waterAccess: 'Accès eau', bedrooms: 'Chambres', masterBedrooms: 'Chambres autonomes', livingRooms: 'Salons', bathrooms: 'Douches', kitchen: 'Cuisine', garage: 'Garage', garden: 'Jardin', builtArea: 'Surface bâtie', floors: 'Nombre niveaux / étages', balcony: 'Balcon / terrasse', pool: 'Piscine', floor: 'Étage', residence: 'Résidence', elevator: 'Ascenseur', parking: 'Parking', apartments: 'Appartements', shops: 'Magasins', offices: 'Bureaux', parkingSpaces: 'Places parking', estimatedRentalIncome: 'Revenus locatifs estimés', totalLots: 'Nombre total de lots', villas: 'Nombre villas', commonFacilities: 'Équipements communs', deliveryDate: 'Livraison prévue', frontage: 'Façade', activityType: 'Activité autorisée', rooms: 'Bureaux / pièces', height: 'Hauteur sous plafond', loadingDock: 'Quai chargement', truckAccess: 'Accès camion' };
 function showValue(v: any) { if (v === true) return 'Oui'; if (v === false) return 'Non'; if (v === undefined || v === null || v === '') return '—'; return String(v); }
@@ -15,7 +15,7 @@ function fundingPercent(property: any) { const target = Number(property.fundingT
 function collectionLabel(operationType: string) {
   if (operationType === 'COOWNERSHIP') return 'Collecte par parts de copropriété';
   if (operationType === 'INVESTMENT') return 'Collecte investissement';
-  if (operationType === 'TONTINE') return 'Tontine immobilière';
+  if (operationType === 'TONTINE') return 'Épargne Pierre';
   return 'Acquisition directe';
 }
 function actionLabel(operationType: string) {

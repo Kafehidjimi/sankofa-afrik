@@ -178,7 +178,7 @@ export default function KycPage() {
               <div>
                 <h1 className="text-2xl font-black text-sankofa-navy">Vérification KYC</h1>
                 <p className="text-sm text-slate-500">
-                  Activez vos opérations d’achat, investissement, copropriété et tontine.
+                  Activez vos opérations d’achat, investissement, copropriété et Épargne Pierre.
                 </p>
               </div>
             </div>
@@ -320,7 +320,7 @@ export default function KycPage() {
 
             {completion === 100 && (
               <div className="mt-5 rounded-xl bg-emerald-50 p-4 text-sm font-bold text-emerald-700">
-                Dossier KYC validé. Vous pouvez désormais acheter, investir, rejoindre une copropriété ou une tontine.
+                Dossier KYC validé. Vous pouvez désormais acheter, investir, rejoindre une copropriété ou l’Épargne Pierre.
               </div>
             )}
           <FileCheck2 className="text-sankofa-red" size={40} />

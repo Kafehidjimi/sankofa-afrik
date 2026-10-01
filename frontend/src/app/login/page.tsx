@@ -38,7 +38,7 @@ export default function LoginPage() {
             <div>
               <h1 className="text-5xl font-black">Construisez votre patrimoine immobilier.</h1>
               <p className="mt-4 max-w-lg text-white/75">
-                Achat direct, investissement, copropriété et tontine sécurisée.
+                Achat direct, investissement, copropriété et Épargne Pierre sécurisée.
               </p>
             </div>
           </div>

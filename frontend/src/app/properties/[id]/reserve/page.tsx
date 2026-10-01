@@ -58,7 +58,7 @@ export default function ReservePropertyPage() {
         <Link href={`/properties/${params.id}`} className="inline-flex items-center gap-2 text-sm font-black text-sankofa-blue"><ArrowLeft size={16}/> Retour au projet</Link>
         <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-6">
           <h2 className="text-2xl font-black">Ce projet n’est pas une vente directe</h2>
-          <p className="mt-2 text-slate-600">Pour une copropriété par parts, un investissement ou une tontine, le client doit choisir un nombre de parts ou un montant à souscrire. Le parcours réservation/acquisition est réservé aux ventes directes.</p>
+          <p className="mt-2 text-slate-600">Pour une copropriété par parts, un investissement ou l’Épargne Pierre, le client doit choisir un nombre de parts ou un montant à souscrire. Le parcours réservation/acquisition est réservé aux ventes directes.</p>
           <Link href={`/properties/${params.id}/subscribe`} className="btn-primary mt-5 inline-flex">Aller à la souscription</Link>
         </div>
       </ClientDashboardShell>

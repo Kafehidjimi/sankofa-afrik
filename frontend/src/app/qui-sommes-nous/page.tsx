@@ -43,7 +43,7 @@ export default function Page(){
     <div className="rounded-3xl bg-white p-8 shadow-sm">
      <p className="text-xs font-black uppercase tracking-[0.3em] text-sankofa-red">Notre mission</p>
      <h2 className="mt-3 text-4xl font-black text-sankofa-navy">Démocratiser l’accès à la propriété et à l’investissement immobilier.</h2>
-     <p className="mt-6 whitespace-pre-line text-lg leading-8 text-slate-600">{page?.content || `Sankofa Afrik démocratise l’accès à la propriété et à l’investissement immobilier en Afrique.\n\nNotre mission est de sécuriser les parcours d’achat, d’investissement, de copropriété et de tontine grâce aux contrats, notaires, paiements traçables et comptes financiers séparés.`}</p>
+     <p className="mt-6 whitespace-pre-line text-lg leading-8 text-slate-600">{page?.content || `Sankofa Afrik démocratise l’accès à la propriété et à l’investissement immobilier en Afrique.\n\nNotre mission est de sécuriser les parcours d’achat, d’investissement, de copropriété et d’Épargne Pierre grâce aux contrats, notaires, paiements traçables et comptes financiers séparés.`}</p>
     </div>
     <div className="grid gap-4 sm:grid-cols-2">
      <Stat icon={Building2} value="450+" label="Biens et actifs" />

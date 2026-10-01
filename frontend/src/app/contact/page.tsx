@@ -16,7 +16,7 @@ export default function ContactPage(){
   setForm({fullName:'',email:'',phone:'',subject:'',message:''});
  }
  return <><PublicHeader/><main className="sankofa-page">
-  <section className="bg-sankofa-navy py-20 text-white"><div className="full-shell"><p className="text-xs font-black uppercase tracking-[0.35em] text-sankofa-red">Contact</p><h1 className="mt-4 text-5xl font-black">Parlez à un conseiller Sankofa</h1><p className="mt-4 max-w-2xl text-white/75">Acquisition, investissement, copropriété, tontine ou partenariat.</p></div></section>
+  <section className="bg-sankofa-navy py-20 text-white"><div className="full-shell"><p className="text-xs font-black uppercase tracking-[0.35em] text-sankofa-red">Contact</p><h1 className="mt-4 text-5xl font-black">Parlez à un conseiller Sankofa</h1><p className="mt-4 max-w-2xl text-white/75">Acquisition, investissement, copropriété, Épargne Pierre ou partenariat.</p></div></section>
   <section className="full-shell grid gap-8 py-16 lg:grid-cols-[420px_1fr]">
    <div className="space-y-4">
     <Info icon={Phone} title="Téléphone" text="(+225) 05 85 83 33 45"/>

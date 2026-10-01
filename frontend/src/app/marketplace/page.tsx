@@ -12,7 +12,7 @@ const operationLinks: Array<{ label: string; value?: OperationType; icon: any; k
   { label: 'Achat direct', value: 'DIRECT_PURCHASE', icon: Home, key: 'directPurchase' },
   { label: 'Copropriété', value: 'COOWNERSHIP', icon: Users, key: 'coownership' },
   { label: 'Investissement', value: 'INVESTMENT', icon: TrendingUp, key: 'investment' },
-  { label: 'Tontine', value: 'TONTINE', icon: RefreshCw, key: 'tontine' },
+  { label: 'Épargne Pierre', value: 'TONTINE', icon: RefreshCw, key: 'tontine' },
 ];
 
 export default async function MarketplacePage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
@@ -59,7 +59,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams?:
             <div className="flex items-center justify-between"><h2 className="text-lg font-black">Filtres</h2><Link href="/marketplace" className="text-xs text-black/45">Réinitialiser</Link></div>
             <form className="mt-5 space-y-5">
               <div><label className="text-xs font-black">Localisation</label><select className="input mt-2"><option>Côte d’Ivoire</option></select><input name="city" defaultValue={city} className="input mt-2" placeholder="Ville : Abidjan, Bassam..."/><input className="input mt-2" placeholder="Commune / quartier"/></div>
-              <div><label className="text-xs font-black">Mode d’opération</label><select name="operationType" defaultValue={operationType || ''} className="input mt-2"><option value="">Tous</option><option value="DIRECT_PURCHASE">Achat direct</option><option value="COOWNERSHIP">Copropriété</option><option value="INVESTMENT">Investissement</option><option value="TONTINE">Tontine</option></select></div>
+              <div><label className="text-xs font-black">Mode d’opération</label><select name="operationType" defaultValue={operationType || ''} className="input mt-2"><option value="">Tous</option><option value="DIRECT_PURCHASE">Achat direct</option><option value="COOWNERSHIP">Copropriété</option><option value="INVESTMENT">Investissement</option><option value="TONTINE">Épargne Pierre</option></select></div>
               <div><label className="text-xs font-black">Type de bien</label><div className="mt-2 space-y-2 text-sm text-black/70">{['Appartement', 'Maison / Villa', 'Terrain', 'Immeuble', 'Local commercial'].map(x=><label key={x} className="flex items-center gap-2"><input type="checkbox"/> {x}</label>)}</div></div>
               <div><label className="text-xs font-black">Fourchette de prix (FCFA)</label><div className="mt-2 grid grid-cols-2 gap-2"><input name="minPrice" defaultValue={minPrice} className="input" placeholder="Min"/><input name="maxPrice" defaultValue={maxPrice} className="input" placeholder="Max"/></div><div className="mt-4 h-1 rounded-full bg-sankofa-gold"/></div>
               <button className="btn-primary w-full"><Filter className="mr-2 inline" size={16}/>Afficher {properties.length} résultats</button>
@@ -78,7 +78,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams?:
           <aside className="hidden xl:block">
             <div className="card sticky top-28 overflow-hidden p-4">
               <div className="flex items-center gap-3 rounded-xl border px-4 py-3 text-sm text-black/40"><Search size={16}/> Rechercher sur la carte</div>
-              <div className="mt-4 flex flex-wrap gap-2 text-xs font-black"><span className="rounded-full bg-sankofa-green/10 px-3 py-1 text-sankofa-green">Tous</span><span className="rounded-full bg-black/5 px-3 py-1">Achat</span><span className="rounded-full bg-sankofa-gold/20 px-3 py-1">Copro.</span><span className="rounded-full bg-blue-100 px-3 py-1">Invest.</span><span className="rounded-full bg-orange-100 px-3 py-1">Tontine</span></div>
+              <div className="mt-4 flex flex-wrap gap-2 text-xs font-black"><span className="rounded-full bg-sankofa-green/10 px-3 py-1 text-sankofa-green">Tous</span><span className="rounded-full bg-black/5 px-3 py-1">Achat</span><span className="rounded-full bg-sankofa-gold/20 px-3 py-1">Copro.</span><span className="rounded-full bg-blue-100 px-3 py-1">Invest.</span><span className="rounded-full bg-orange-100 px-3 py-1">Épargne Pierre</span></div>
               <div className="map-bg relative mt-4 h-[560px] rounded-2xl border">
                 {properties.slice(0,5).map((p,i)=><span key={p.id} className={`absolute grid h-10 w-10 place-items-center rounded-full text-white shadow-xl ${i%4===0?'top-20 left-20 bg-sankofa-green':i%4===1?'top-36 right-20 bg-sankofa-gold':i%4===2?'top-64 left-32 bg-blue-600':'bottom-28 right-32 bg-orange-600'}`}><Home size={18}/></span>)}
                 <div className="absolute bottom-5 right-5 overflow-hidden rounded-xl bg-white shadow"><button className="block px-4 py-2 text-xl">+</button><button className="block border-t px-4 py-2 text-xl">−</button></div>

@@ -272,8 +272,8 @@ export default function AdminCmsPage() {
                 <Plus size={14}/> Ajouter un service
               </button>
             </Section>
-          )}
-
+          )} 
+         
           {/* ── Tab Pourquoi nous ── */}
           {activeTab === 'why' && (
             <Section title="Pourquoi choisir Sankofa" onReset={() => resetSection('whyUs')}>

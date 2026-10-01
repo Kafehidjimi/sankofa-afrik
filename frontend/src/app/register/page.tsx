@@ -50,7 +50,7 @@ export default function RegisterPage() {
               <h1 className="text-5xl font-black">Rejoignez SANKOFA AFRIK.</h1>
               <p className="mt-4 text-white/80">
                 Créez votre compte pour acheter, investir, devenir
-                copropriétaire ou rejoindre une tontine immobilière.
+                copropriétaire ou rejoindre l’Épargne Pierre.
               </p>
             </div>
           </div>

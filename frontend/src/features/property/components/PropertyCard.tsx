@@ -7,7 +7,7 @@ const labels: Record<string, string> = {
   DIRECT_PURCHASE: 'Achat direct',
   COOWNERSHIP: 'Copropriété',
   INVESTMENT: 'Investissement',
-  TONTINE: 'Tontine',
+  TONTINE: 'Épargne Pierre',
   MIXED: 'Mixte',
 };
 const badgeClass: Record<string, string> = {
@@ -46,7 +46,7 @@ export function PropertyCard({ property }: { property: Property }) {
           : <p className="font-black text-sankofa-green">{formatCurrency(property.price)}</p>}
         </div>
         <div className="rounded-xl border border-sankofa-green/30 px-4 py-2 text-center text-xs font-black text-sankofa-green transition group-hover:bg-sankofa-green group-hover:text-white">
-          {isInvest ? 'Voir le projet' : isTontine ? 'Voir la tontine' : 'Voir le bien'}
+          {isInvest ? 'Voir le projet' : isTontine ? 'Voir l’Épargne Pierre' : 'Voir le bien'}
         </div>
       </div>
     </Link>

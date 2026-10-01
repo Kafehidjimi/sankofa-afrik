@@ -229,7 +229,7 @@ class NotaryService(
         return minimalPdf(
             listOf(
                 "SANKOFA AFRIK",
-                "Plateforme immobiliere, investissement, copropriete et tontine digitale",
+                "Plateforme immobiliere, investissement, copropriete et epargne pierre",
                 "CONTRAT D'ACQUISITION IMMOBILIERE",
                 "Reference contrat : ${assignment.contractReference ?: "N/A"}",
                 "Date de signature : ${assignment.signedAt ?: LocalDateTime.now()}",

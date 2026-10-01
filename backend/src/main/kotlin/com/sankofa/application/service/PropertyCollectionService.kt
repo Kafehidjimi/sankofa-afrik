@@ -44,7 +44,7 @@ class PropertyCollectionService(private val em: EntityManager) {
 
         val op = row[0].toString()
         if (op == "DIRECT_PURCHASE") throw BadRequestException("Ce bien est une vente directe. Utilisez le dossier d'acquisition.")
-        if (op == "TONTINE") throw BadRequestException("Ce bien relève du module tontine.")
+        if (op == "TONTINE") throw BadRequestException("Ce bien relève du module Épargne Pierre.")
 
         val sharePrice = row[1] as BigDecimal
         val availableShares = (row[3] as Number).toInt()
