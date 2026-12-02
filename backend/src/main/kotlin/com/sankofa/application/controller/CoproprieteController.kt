@@ -19,6 +19,8 @@ import java.util.UUID
 class CoproprieteController(private val service: CoproprieteService, private val currentUser: CurrentUser) {
     @GET fun list() = service.listCoproprietes()
     @POST fun create(request: CoproprieteCreateRequest) = service.createCopropriete(request)
+    @PUT @Path("/{id}") fun update(@PathParam("id") id: UUID, request: CoproprieteCreateRequest) = service.updateCopropriete(id, request)
+    @PATCH @Path("/{id}/archive") fun archive(@PathParam("id") id: UUID) = service.archiveCopropriete(id)
 
     @GET @Path("/owners") fun owners() = service.listOwners()
     @POST @Path("/owners") fun createOwner(request: CoproprietaireCreateRequest) = service.createOwner(request)

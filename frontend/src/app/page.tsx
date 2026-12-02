@@ -84,7 +84,7 @@ export default function HomePage(){
 
   <section className="full-shell -mt-12 relative z-20">
    <div className="grid rounded-2xl bg-white p-6 shadow-xl md:grid-cols-5">
-    {stats.map((s)=>{const I=s.i;return <div key={s.t} className="flex items-center justify-center gap-4 border-slate-200 py-3 md:border-r last:border-r-0"><I className="text-sankofa-blue"/><div><p className="text-3xl font-black text-sankofa-navy">{s.v}</p><p className="text-sm text-slate-500">{s.t}</p></div></div>})}
+    {stats.map((s: { i: typeof Building2; v: string; t: string })=>{const I=s.i;return <div key={s.t} className="flex items-center justify-center gap-4 border-slate-200 py-3 md:border-r last:border-r-0"><I className="text-sankofa-blue"/><div><p className="text-3xl font-black text-sankofa-navy">{s.v}</p><p className="text-sm text-slate-500">{s.t}</p></div></div>})}
    </div>
   </section>
 

@@ -40,4 +40,4 @@ export default function ContactPage(){
 }
 
 function Info({icon:Icon,title,text}:any){return <div className="rounded-3xl bg-white p-6 shadow-sm"><Icon className="text-sankofa-blue"/><h3 className="mt-3 font-black text-sankofa-navy">{title}</h3><p className="mt-2 text-sm text-slate-500">{text}</p></div>}
-function Input({label,value,onChange}:any){return <label className="block"><span className="text-sm font-bold text-slate-600">{label}</span><input value={value} onChange={e=>onChange(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-bold outline-none"/></label>}
+function Input({label,value,onChange}:{label:string;value:string;onChange:(v:string)=>void}){return <label className="block"><span className="text-sm font-bold text-slate-600">{label}</span><input value={value} onChange={e=>onChange(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-bold outline-none"/></label>}

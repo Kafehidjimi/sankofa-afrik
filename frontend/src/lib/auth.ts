@@ -1,5 +1,6 @@
 export type SankofaUser = {
   id?: string;
+  name?: string;
   firstName?: string;
   lastName?: string;
   email?: string;
@@ -26,7 +27,8 @@ export function getStoredToken(): string | null {
 }
 
 export function saveSession(user: SankofaUser, token: string) {
-  localStorage.setItem(USER_KEY, JSON.stringify(user));
+  const name = user.name || [user.firstName, user.lastName].filter(Boolean).join(' ') || undefined;
+  localStorage.setItem(USER_KEY, JSON.stringify({ ...user, name }));
   localStorage.setItem(TOKEN_KEY, token);
 }
 
