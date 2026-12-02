@@ -4,7 +4,7 @@ Ce guide installe le site avec **Docker** : la base de données, le backend et l
 tournent chacun dans une « boîte » prête à l'emploi. Nginx reçoit les visiteurs et
 HTTPS (le cadenas) est fourni gratuitement par Let's Encrypt.
 
-Remplace partout `TON-DOMAINE.com` par ton vrai nom de domaine.
+Domaine : **sankofaafrik.com** (les commandes sont déjà prêtes à copier-coller).
 
 ---
 
@@ -38,16 +38,17 @@ pm2 stop all 2>/dev/null; pkill -f quarkus-run.jar; pkill -f "next start"
 
 ```bash
 cd /opt
-git clone https://github.com/Kafehidjimi/sankofa-afrik.git
+git clone -b version-pc https://github.com/Kafehidjimi/sankofa-afrik.git
 cd sankofa-afrik
 ```
 
 ## 3. Créer les mots de passe et les clés secrètes
 
 ```bash
-bash deploy/generer-env.sh TON-DOMAINE.com contact@TON-DOMAINE.com
+bash deploy/generer-env.sh sankofaafrik.com contact@sankofaafrik.com
 ```
 
+Remplace `contact@sankofaafrik.com` par l'email que tu veux utiliser pour te connecter en admin.
 Le script affiche **ton mot de passe administrateur** : note-le dans un endroit sûr.
 Le fichier `.env.prod` qu'il crée contient les secrets : ne l'envoie jamais sur GitHub
 (il est déjà ignoré).
@@ -69,18 +70,17 @@ curl http://127.0.0.1:8090/api/cms/public
 
 ```bash
 cp deploy/nginx-sankofa.conf /etc/nginx/sites-available/sankofa
-sed -i 's/TON-DOMAINE.com/ton-vrai-domaine.com/g' /etc/nginx/sites-available/sankofa
 ln -sf /etc/nginx/sites-available/sankofa /etc/nginx/sites-enabled/sankofa
 rm -f /etc/nginx/sites-enabled/default
 nginx -t && systemctl reload nginx
-certbot --nginx -d TON-DOMAINE.com -d www.TON-DOMAINE.com
+certbot --nginx -d sankofaafrik.com -d www.sankofaafrik.com
 ```
 
-Ouvre `https://TON-DOMAINE.com` : le site est en ligne.
+Ouvre `https://sankofaafrik.com` : le site est en ligne.
 
 ## 6. Se connecter en admin et ajouter les vrais biens
 
-1. Va sur `https://TON-DOMAINE.com/login`, connecte-toi avec l'email et le mot de passe
+1. Va sur `https://sankofaafrik.com/login`, connecte-toi avec l'email et le mot de passe
    de l'étape 3.
 2. Menu **Biens** → « Ajouter un bien » → remplis la fiche → « Créer le bien ».
 3. Ajoute les photos et documents, coche **Publié** : le bien apparaît sur la Marketplace.
