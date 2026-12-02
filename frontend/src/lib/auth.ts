@@ -38,7 +38,7 @@ export function clearSession() {
 export function isAdminUser(user: SankofaUser | null): boolean {
   if (!user) return false;
   const roles = user.roles || [];
-  return roles.includes('SUPER_ADMIN') || roles.includes('ADMIN') || user.email === 'admin@sankofa.local';
+  return roles.includes('SUPER_ADMIN') || roles.includes('ADMIN');
 }
 
 export function isNotaryUser(user: SankofaUser | null): boolean {

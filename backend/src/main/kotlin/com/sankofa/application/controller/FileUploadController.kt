@@ -1,5 +1,10 @@
 package com.sankofa.application.controller
 
+import jakarta.annotation.security.RolesAllowed
+import com.sankofa.application.security.Roles
+import jakarta.annotation.security.PermitAll
+import io.quarkus.security.Authenticated
+
 import com.sankofa.application.service.PropertyService
 import com.sankofa.domain.enums.PropertyMediaType
 import jakarta.ws.rs.BeanParam
@@ -31,6 +36,7 @@ class PropertyUploadForm {
     lateinit var file: FileUpload
 }
 
+@RolesAllowed(Roles.SUPER_ADMIN, Roles.ADMIN)
 @Path("/api/files")
 class FileUploadController(private val propertyService: PropertyService) {
 
@@ -59,6 +65,7 @@ class FileUploadController(private val propertyService: PropertyService) {
         return Triple(finalFileName, "/api/files/$section/$finalFileName", Files.size(destination))
     }
 
+    @Authenticated
     @POST
     @Path("/kyc/upload")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
@@ -99,11 +106,13 @@ class FileUploadController(private val propertyService: PropertyService) {
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
     fun getKycFile(@PathParam("fileName") fileName: String): Response = serve("kyc", fileName)
 
+    @PermitAll
     @GET
     @Path("/properties/photos/{fileName}")
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
     fun getPropertyPhoto(@PathParam("fileName") fileName: String): Response = serve("properties/photos", fileName)
 
+    @PermitAll
     @GET
     @Path("/properties/documents/{fileName}")
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
