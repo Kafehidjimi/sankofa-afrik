@@ -397,17 +397,17 @@ export default function AdminCmsPage() {
               <Field label="Téléphone">
                 <input value={cms.contact?.phone || ''}
                   onChange={e => setCms({ ...cms, contact: { ...cms.contact, phone: e.target.value } })}
-                  className="input" placeholder="+225 07 00 00 00 00"/>
+                  className="input" placeholder="+225 27 22 24 75 07"/>
               </Field>
               <Field label="Email">
                 <input value={cms.contact?.email || ''}
                   onChange={e => setCms({ ...cms, contact: { ...cms.contact, email: e.target.value } })}
-                  className="input" placeholder="contact@sankofaafrik.com"/>
+                  className="input" placeholder="Sankofaafrik@gmail.com"/>
               </Field>
               <Field label="WhatsApp (numéro international)">
                 <input value={cms.contact?.whatsapp || ''}
                   onChange={e => setCms({ ...cms, contact: { ...cms.contact, whatsapp: e.target.value } })}
-                  className="input" placeholder="2250700000000"/>
+                  className="input" placeholder="2250749781485"/>
               </Field>
               <Field label="Horaires d'ouverture">
                 <input value={cms.contact?.hours || ''}
@@ -562,10 +562,10 @@ function defaultCms() {
       { name: 'Marie D.',    role: 'Copropriétaire · Bassam',  text: 'Le suivi est exemplaire et l\'équipe très réactive.',                    rating: 5 },
     ],
     contact: {
-      address: 'Cocody, Abidjan, Côte d\'Ivoire',
-      phone: '+225 07 00 00 00 00',
-      email: 'contact@sankofaafrik.com',
-      whatsapp: '2250700000000',
+      address: '2 Plateaux Vallon, rue Émile Boga Doudou, Immeuble Vanda RDC Appartement 01',
+      phone: '+225 27 22 24 75 07',
+      email: 'Sankofaafrik@gmail.com',
+      whatsapp: '2250749781485',
       hours: 'Lun-Ven 8h-18h · Sam 9h-14h',
     },
   };

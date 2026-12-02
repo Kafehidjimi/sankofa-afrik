@@ -23,14 +23,6 @@ type Ticket = {
   updatedAt?: string;
 };
 
-// ── Données de démonstration ───────────────────────────────
-const fallbackTickets: Ticket[] = [
-  { id: '1', reference: 'TKT-001', userEmail: 'e.agani@mail.com',   userName: 'Emmanuel Agani', subject: 'Problème de paiement Wave',         message: 'Mon paiement Wave a été débité mais le dossier n\'est pas mis à jour.',           category: 'PAYMENT',  status: 'OPEN',        priority: 'HIGH',   createdAt: '2025-10-15' },
-  { id: '2', reference: 'TKT-002', userEmail: 'm.kone@mail.com',    userName: 'Marie Koné',     subject: 'Question sur le KYC',               message: 'Mes documents KYC ont été soumis il y a 3 jours, quand seront-ils validés ?',     category: 'KYC',      status: 'IN_PROGRESS', priority: 'MEDIUM', createdAt: '2025-10-14' },
-  { id: '3', reference: 'TKT-003', userEmail: 'j.kouassi@mail.com', userName: 'Jean Kouassi',   subject: 'Erreur lors de la réservation',     message: 'Je n\'arrive pas à finaliser ma réservation pour la Villa Riviera.',             category: 'TECHNICAL',status: 'RESOLVED',    priority: 'HIGH',   createdAt: '2025-10-10' },
-  { id: '4', reference: 'TKT-004', userEmail: 'f.diallo@mail.com',  userName: 'Fatou Diallo',   subject: 'Demande d\'information investissement',message: 'Je voudrais en savoir plus sur les rendements des projets d\'investissement.',   category: 'INFO',     status: 'OPEN',        priority: 'LOW',    createdAt: '2025-10-08' },
-];
-
 // ── Utilitaires ────────────────────────────────────────────
 function statusLabel(status: string) {
   if (status === 'OPEN')        return 'Ouvert';
@@ -102,7 +94,7 @@ export default function AdminSupportPage() {
     setLoading(true);
     try {
       const { data } = await api.get('/support/tickets');
-      setTickets(data || []);
+      setTickets(Array.isArray(data) ? data : []);
     } catch {
       setTickets([]);
     } finally {
@@ -126,9 +118,8 @@ export default function AdminSupportPage() {
       setResponse('');
       setSelected(null);
       await load();
-    } catch {
-      notify('Réponse enregistrée localement.');
-      setResponse('');
+    } catch (err: any) {
+      notifyError(err?.response?.data?.message || "La réponse n'a pas pu être envoyée.");
     } finally {
       setSending(false);
     }
@@ -140,8 +131,8 @@ export default function AdminSupportPage() {
       notify('Ticket fermé.');
       setSelected(null);
       await load();
-    } catch {
-      notifyError('Impossible de fermer ce ticket.');
+    } catch (err: any) {
+      notifyError(err?.response?.data?.message || 'Impossible de fermer ce ticket.');
     }
   }
 
