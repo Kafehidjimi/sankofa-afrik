@@ -75,6 +75,22 @@ class FileUploadController(private val propertyService: PropertyService) {
         return mapOf("fileName" to fileName, "fileUrl" to fileUrl, "fileSize" to fileSize)
     }
 
+    /** Photos du site (diaporama, réalisations, bannières des pages), envoyées depuis l'admin CMS. */
+    @POST
+    @Path("/cms/upload")
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @Produces(MediaType.APPLICATION_JSON)
+    fun uploadCmsImage(@BeanParam form: PropertyUploadForm): Map<String, Any> {
+        val (fileName, fileUrl, fileSize) = saveFile(form.file, "cms", setOf("jpg", "jpeg", "png", "webp"))
+        return mapOf("fileName" to fileName, "fileUrl" to fileUrl, "fileSize" to fileSize)
+    }
+
+    @PermitAll
+    @GET
+    @Path("/cms/{fileName}")
+    @Produces(MediaType.APPLICATION_OCTET_STREAM)
+    fun getCmsImage(@PathParam("fileName") fileName: String): Response = serve("cms", fileName)
+
     @POST
     @Path("/properties/{propertyId}/photos")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
@@ -98,7 +114,11 @@ class FileUploadController(private val propertyService: PropertyService) {
         val cleanName = sanitize(fileName)
         val filePath = uploadDir(section).resolve(cleanName)
         if (!Files.exists(filePath)) return Response.status(Response.Status.NOT_FOUND).build()
-        return Response.ok(filePath.toFile()).header("Content-Disposition", "inline; filename=\"$cleanName\"").build()
+        val type = when (cleanName.substringAfterLast('.', "").lowercase()) {
+            "jpg", "jpeg" -> "image/jpeg"; "png" -> "image/png"; "webp" -> "image/webp"; "pdf" -> "application/pdf"
+            else -> MediaType.APPLICATION_OCTET_STREAM
+        }
+        return Response.ok(filePath.toFile(), type).header("Content-Disposition", "inline; filename=\"$cleanName\"").build()
     }
 
     @GET

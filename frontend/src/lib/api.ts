@@ -3,6 +3,12 @@ import axios from 'axios';
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8090/api';
 export const API_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, '');
 
+/** Adresse complète d'une image : les fichiers envoyés au serveur (/api/files/...) sont servis par le backend. */
+export function mediaUrl(url?: string | null): string {
+  if (!url) return '';
+  return url.startsWith('/api/') || url.startsWith('/uploads/') ? `${API_ORIGIN}${url}` : url;
+}
+
 const TOKEN_KEY = 'sankofa_token';
 const USER_KEY = 'sankofa_user';
 

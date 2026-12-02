@@ -116,10 +116,16 @@ export default function AdminCmsPage() {
       {error   && <p className="rounded-xl bg-red-50 p-3 font-bold text-red-700">❌ {error}</p>}
 
       {/* ── Lien vers le site ── */}
-      <a href="http://localhost:3000" target="_blank"
-        className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-sankofa-blue hover:bg-blue-50 transition w-max">
-        <Globe size={16}/> Voir le site public →
-      </a>
+      <div className="flex flex-wrap gap-2">
+        <a href="/" target="_blank" rel="noreferrer"
+          className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-sankofa-blue hover:bg-blue-50 transition w-max">
+          <Globe size={16}/> Voir le site public →
+        </a>
+        <a href="/admin/cms/photos"
+          className="flex items-center gap-2 rounded-xl bg-sankofa-navy px-4 py-3 text-sm font-black text-white hover:opacity-90 transition w-max">
+          Photos et réalisations →
+        </a>
+      </div>
 
       {/* ── Onglets ── */}
       <div className="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-1">

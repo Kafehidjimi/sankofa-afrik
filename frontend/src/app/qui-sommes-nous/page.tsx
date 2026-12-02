@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Award, Building2, Handshake, ShieldCheck, Target, Users } from 'lucide-react';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
-import { api } from '@/lib/api';
+import { api, mediaUrl } from '@/lib/api';
 import { getPublicCms } from '@/features/cms/services/cmsService';
 import { DEFAULT_STATS } from '@/lib/siteStats';
 
@@ -43,7 +43,7 @@ export default function Page(){
  ];
  return <><PublicHeader/><main className="sankofa-page">
   <section className="relative overflow-hidden bg-sankofa-navy py-24 text-white">
-   <div className="absolute inset-0 bg-cover bg-center opacity-25" style={{backgroundImage:`url(${page?.imageUrl || 'https://images.unsplash.com/photo-1556761175-b413da4baf72?q=80&w=2000&auto=format&fit=crop'})`}} />
+   <div className="absolute inset-0 bg-cover bg-center opacity-25" style={{backgroundImage:`url(${mediaUrl(page?.imageUrl) || 'https://images.unsplash.com/photo-1556761175-b413da4baf72?q=80&w=2000&auto=format&fit=crop'})`}} />
    <div className="full-shell relative z-10">
     <p className="text-xs font-black uppercase tracking-[0.35em] text-sankofa-red">Sankofa Afrik</p>
     <h1 className="mt-4 max-w-4xl text-5xl font-black">{page?.title || 'Qui sommes-nous ?'}</h1>
@@ -83,4 +83,4 @@ export default function Page(){
 }
 
 function Stat({icon:Icon,value,label}:any){return <div className="rounded-3xl border bg-white p-6 shadow-sm"><Icon className="text-sankofa-blue"/><p className="mt-4 text-3xl font-black text-sankofa-navy">{value}</p><p className="text-sm font-bold text-slate-500">{label}</p></div>}
-function ProjectCard({item}:any){return <div className="overflow-hidden rounded-3xl border bg-white shadow-sm"><div className="h-52 bg-cover bg-center" style={{backgroundImage:`url(${item.imageUrl || 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?q=80&w=1400&auto=format&fit=crop'})`}}/><div className="p-6"><p className="text-xs font-black uppercase tracking-[0.25em] text-sankofa-red">{item.title || 'Réalisation'}</p><h3 className="mt-2 text-2xl font-black text-sankofa-navy">{item.name}</h3><p className="mt-3 line-clamp-4 text-sm leading-6 text-slate-500">{item.description}</p></div></div>}
+function ProjectCard({item}:any){return <div className="overflow-hidden rounded-3xl border bg-white shadow-sm"><div className="h-52 bg-cover bg-center" style={{backgroundImage:`url(${mediaUrl(item.imageUrl) || 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?q=80&w=1400&auto=format&fit=crop'})`}}/><div className="p-6"><p className="text-xs font-black uppercase tracking-[0.25em] text-sankofa-red">{item.title || 'Réalisation'}</p><h3 className="mt-2 text-2xl font-black text-sankofa-navy">{item.name}</h3><p className="mt-3 line-clamp-4 text-sm leading-6 text-slate-500">{item.description}</p></div></div>}

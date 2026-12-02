@@ -6,6 +6,7 @@ import { Award, BarChart3, Building2, HandCoins, Home, Play, Plus, ShieldCheck, 
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { Footer } from "@/components/layout/Footer";
 import { getPublicCms } from "@/features/cms/services/cmsService";
+import { mediaUrl } from "@/lib/api";
 import { DEFAULT_SOCIAL_PROOF, DEFAULT_STATS } from "@/lib/siteStats";
 
 const fallbackSlides=[
@@ -64,7 +65,7 @@ export default function HomePage(){
 
  return <><PublicHeader/><main className="sankofa-page">
   <section className="hero-premium relative overflow-hidden text-white">
-   <div className="absolute inset-0 bg-cover bg-center" style={{backgroundImage:`url(${hero.imageUrl || fallbackSlides[0].imageUrl})`}} />
+   <div className="absolute inset-0 bg-cover bg-center" style={{backgroundImage:`url(${mediaUrl(hero.imageUrl) || fallbackSlides[0].imageUrl})`}} />
    <div className="hero-blue-overlay" />
    <button className="hero-arrow hero-arrow-left" aria-label="Image précédente">‹</button>
    <button className="hero-arrow hero-arrow-right" aria-label="Image suivante">›</button>
