@@ -1,0 +1,89 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { CalendarDays, FileSignature, FileText, LogOut, Search, ShieldCheck } from 'lucide-react';
+import { clearSession, getStoredUser } from '@/lib/auth';
+import { useEffect, useState } from 'react';
+
+export default function NotaryLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const [user, setUser] = useState<any>(null);
+
+  useEffect(() => {
+    setUser(getStoredUser());
+  }, []);
+
+  function logout() {
+    clearSession();
+    window.location.href = '/login';
+  }
+
+  const menu = [
+    { label: 'Dashboard', href: '/notary', icon: ShieldCheck },
+    { label: 'Dossiers à traiter', href: '/notary/dossiers', icon: FileText },
+    { label: 'Rendez-vous', href: '/notary/appointments', icon: CalendarDays },
+    { label: 'Contrats & signatures', href: '/notary/contrats', icon: FileSignature },
+  ];
+
+  return (
+    <main className="min-h-screen bg-[#f5f7f9] text-sankofa-navy">
+      <div className="flex min-h-screen">
+        <aside className="sidebar-dark hidden w-[260px] shrink-0 flex-col px-4 py-5 text-white lg:flex">
+          <Link href="/" className="mb-8 flex items-center gap-3 px-2">
+            <img src="/brand/logo-white.png" alt="Sankofa Afrik" className="h-14 w-auto object-contain" />
+          </Link>
+
+          <nav className="space-y-1.5">
+            {menu.map((item) => {
+              const Icon = item.icon;
+              const active = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold ${
+                    active ? 'bg-white/12 text-white' : 'text-white/78 hover:bg-white/8'
+                  }`}
+                >
+                  <Icon size={18} />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <button onClick={logout} className="mt-auto flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-black text-white/90 hover:bg-white/10">
+            <LogOut size={18} />
+            Déconnexion
+          </button>
+        </aside>
+
+        <section className="flex-1 overflow-hidden">
+          <header className="sticky top-0 z-10 flex h-[74px] items-center justify-between border-b border-slate-200 bg-white/92 px-5 backdrop-blur lg:px-8">
+            <div>
+              <p className="text-xs font-black uppercase tracking-[0.24em] text-sankofa-red">Espace notaire</p>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="hidden items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 md:flex">
+                <Search size={18} className="text-slate-400" />
+                <span className="text-sm text-slate-400">Rechercher...</span>
+              </div>
+
+              <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2">
+                <div className="grid h-9 w-9 place-items-center rounded-full bg-sankofa-blue text-sm font-black text-white">N</div>
+                <div className="hidden leading-tight sm:block">
+                  <p className="text-sm font-black">{user?.firstName} {user?.lastName}</p>
+                  <p className="text-xs text-slate-500">Notaire partenaire</p>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <div className="p-5 lg:p-8">{children}</div>
+        </section>
+      </div>
+    </main>
+  );
+}
