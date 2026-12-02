@@ -36,45 +36,6 @@ type EpargnePayment = {
   createdAt?: string;
 };
 
-// ── Données de démonstration (fallback) ────────────────────
-const fallbackPlans: EpargnePlan[] = [
-  {
-    id: '1',
-    reference: 'EP-2025-001',
-    groupName: 'Groupe Cocody Riviera',
-    propertyTitle: 'Villa Riviera Golf 4',
-    propertyCity: 'Cocody, Abidjan',
-    targetAmount: 85000000,
-    savedAmount: 32000000,
-    monthlyContribution: 500000,
-    membersCount: 8,
-    maxMembers: 12,
-    myRank: 3,
-    status: 'ACTIVE',
-    nextPaymentDate: '2025-11-01',
-  },
-  {
-    id: '2',
-    reference: 'EP-2025-002',
-    groupName: 'Groupe Bingerville',
-    propertyTitle: 'Terrain Bingerville 600m²',
-    propertyCity: 'Bingerville, Abidjan',
-    targetAmount: 18000000,
-    savedAmount: 6000000,
-    monthlyContribution: 300000,
-    membersCount: 5,
-    maxMembers: 10,
-    myRank: 2,
-    status: 'ACTIVE',
-    nextPaymentDate: '2025-11-05',
-  },
-];
-
-const fallbackPayments: EpargnePayment[] = [
-  { id: '1', reference: 'PAY-EP-001', amount: 500000, paymentMethod: 'WAVE',          status: 'VALIDATED', createdAt: '2025-10-01' },
-  { id: '2', reference: 'PAY-EP-002', amount: 500000, paymentMethod: 'ORANGE_MONEY',  status: 'VALIDATED', createdAt: '2025-09-01' },
-  { id: '3', reference: 'PAY-EP-003', amount: 500000, paymentMethod: 'WAVE',          status: 'PENDING',   createdAt: '2025-08-01' },
-];
 
 // ── Utilitaires ────────────────────────────────────────────
 function statusLabel(status: string) {
@@ -112,6 +73,39 @@ export default function EpargnePierrePage() {
   const [proofUrl, setProofUrl]       = useState('');
   const [message, setMessage]         = useState('');
   const [sending, setSending]         = useState(false);
+  const [openGroups, setOpenGroups]   = useState<EpargnePlan[]>([]);
+  const [joining, setJoining]         = useState('');
+
+  async function loadAll() {
+    const [plansRes, paymentsRes, openRes] = await Promise.all([
+      api.get('/epargne-pierre/plans').catch(() => ({ data: [] })),
+      api.get('/epargne-pierre/payments').catch(() => ({ data: [] })),
+      api.get('/epargne-pierre/groups/open').catch(() => ({ data: [] })),
+    ]);
+    const p: EpargnePlan[] = plansRes.data || [];
+    setPlans(p);
+    setPayments(paymentsRes.data || []);
+    const mine = new Set(p.map(x => x.id));
+    setOpenGroups(((openRes.data || []) as EpargnePlan[]).filter(g => !mine.has(g.id)));
+    setSelected(prev => p.find(x => x.id === prev?.id) || p[0] || null);
+    setAmount(prev => prev || p[0]?.monthlyContribution || 0);
+    setLoading(false);
+  }
+
+  async function joinGroup(id: string) {
+    setJoining(id);
+    setMessage('');
+    try {
+      await api.post(`/epargne-pierre/groups/${id}/join`);
+      setMessage('Bienvenue dans le groupe ! Vous pouvez maintenant déclarer vos versements.');
+      await loadAll();
+    } catch (err: unknown) {
+      const e = err as { response?: { data?: { message?: string } } };
+      setMessage(e.response?.data?.message || 'Impossible de rejoindre ce groupe pour le moment.');
+    } finally {
+      setJoining('');
+    }
+  }
 
   useEffect(() => {
     const user = getStoredUser();
@@ -120,16 +114,7 @@ export default function EpargnePierrePage() {
       return;
     }
 
-    Promise.all([
-      api.get('/epargne-pierre/plans', { params: { email: user.email } }).catch(() => ({ data: fallbackPlans })),
-      api.get('/epargne-pierre/payments', { params: { email: user.email } }).catch(() => ({ data: fallbackPayments })),
-    ]).then(([plansRes, paymentsRes]) => {
-      const p = plansRes.data?.length ? plansRes.data : fallbackPlans;
-      setPlans(p);
-      setPayments(paymentsRes.data?.length ? paymentsRes.data : fallbackPayments);
-      setSelected(p[0] || null);
-      setAmount(p[0]?.monthlyContribution || 0);
-    }).finally(() => setLoading(false));
+    loadAll();
   }, []);
 
   async function submitPayment(e: React.FormEvent) {
@@ -149,9 +134,10 @@ export default function EpargnePierrePage() {
       });
       setMessage('Versement déclaré avec succès. Il sera validé par l\'administration.');
       setProofUrl('');
-    } catch {
-      // Fallback — pas de backend encore
-      setMessage('Versement enregistré localement. Il sera transmis à l\'administration.');
+      await loadAll();
+    } catch (err: unknown) {
+      const e = err as { response?: { data?: { message?: string } } };
+      setMessage(e.response?.data?.message || 'Le versement n\'a pas pu être enregistré. Réessayez ou contactez-nous.');
     } finally {
       setSending(false);
     }
@@ -238,6 +224,25 @@ export default function EpargnePierrePage() {
 
           {/* ── Plans d'épargne ── */}
           <div className="space-y-4">
+            {openGroups.length > 0 && (
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h2 className="text-lg font-black text-sankofa-navy">Groupes ouverts</h2>
+                <div className="mt-3 space-y-3">
+                  {openGroups.map(g => (
+                    <div key={g.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-4">
+                      <div>
+                        <p className="font-black text-sankofa-navy">{g.groupName}</p>
+                        <p className="text-sm text-slate-500">{g.propertyTitle} · {formatCurrency(g.monthlyContribution)} / mois · {g.membersCount}/{g.maxMembers} membres</p>
+                      </div>
+                      <button type="button" disabled={joining === g.id} onClick={() => joinGroup(g.id)} className="btn-primary disabled:opacity-60">
+                        {joining === g.id ? 'Inscription...' : 'Rejoindre'}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <h2 className="text-lg font-black text-sankofa-navy">Mes groupes d'épargne</h2>
 
             {plans.length === 0 ? (
@@ -245,7 +250,7 @@ export default function EpargnePierrePage() {
                 <PiggyBank size={36} className="mx-auto text-slate-300 mb-3"/>
                 <p className="font-bold text-slate-500">Aucun plan d'épargne actif.</p>
                 <p className="mt-1 text-sm text-slate-400">
-                  Contactez l'administration pour rejoindre un groupe d'épargne.
+                  {openGroups.length ? 'Choisissez un groupe ci-dessous pour commencer à épargner.' : 'Aucun groupe ouvert pour le moment. Contactez-nous pour être informé du prochain.'}
                 </p>
               </div>
             ) : (

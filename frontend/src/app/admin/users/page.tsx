@@ -117,9 +117,9 @@ export default function AdminUsersPage() {
     setLoading(true);
     try {
       const { data } = await api.get('/users');
-      setUsers(data?.length ? data : fallbackUsers);
+      setUsers(data || []);
     } catch {
-      setUsers(fallbackUsers);
+      setUsers([]);
     } finally {
       setLoading(false);
     }

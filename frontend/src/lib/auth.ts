@@ -1,5 +1,6 @@
 export type SankofaUser = {
   id?: string;
+  name?: string;
   firstName?: string;
   lastName?: string;
   email?: string;
@@ -26,7 +27,8 @@ export function getStoredToken(): string | null {
 }
 
 export function saveSession(user: SankofaUser, token: string) {
-  localStorage.setItem(USER_KEY, JSON.stringify(user));
+  const name = user.name || [user.firstName, user.lastName].filter(Boolean).join(' ') || undefined;
+  localStorage.setItem(USER_KEY, JSON.stringify({ ...user, name }));
   localStorage.setItem(TOKEN_KEY, token);
 }
 
@@ -38,7 +40,7 @@ export function clearSession() {
 export function isAdminUser(user: SankofaUser | null): boolean {
   if (!user) return false;
   const roles = user.roles || [];
-  return roles.includes('SUPER_ADMIN') || roles.includes('ADMIN') || user.email === 'admin@sankofa.local';
+  return roles.includes('SUPER_ADMIN') || roles.includes('ADMIN');
 }
 
 export function isNotaryUser(user: SankofaUser | null): boolean {

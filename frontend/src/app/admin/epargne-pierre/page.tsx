@@ -47,42 +47,7 @@ type EpargnePayment = {
   createdAt?: string;
 };
 
-// ── Données de démonstration ───────────────────────────────
-const fallbackGroups: EpargneGroup[] = [
-  {
-    id: '1', reference: 'EP-2025-001', groupName: 'Groupe Cocody Riviera',
-    propertyTitle: 'Villa Riviera Golf 4', targetAmount: 85000000,
-    savedAmount: 32000000, monthlyContribution: 500000,
-    membersCount: 8, maxMembers: 12, status: 'ACTIVE',
-  },
-  {
-    id: '2', reference: 'EP-2025-002', groupName: 'Groupe Bingerville',
-    propertyTitle: 'Terrain Bingerville 600m²', targetAmount: 18000000,
-    savedAmount: 6000000, monthlyContribution: 300000,
-    membersCount: 5, maxMembers: 10, status: 'ACTIVE',
-  },
-  {
-    id: '3', reference: 'EP-2025-003', groupName: 'Groupe Marcory Résidence',
-    propertyTitle: 'Résidence Prestige', targetAmount: 120000000,
-    savedAmount: 120000000, monthlyContribution: 800000,
-    membersCount: 10, maxMembers: 10, status: 'COMPLETED',
-  },
-];
 
-const fallbackMembers: EpargneMember[] = [
-  { id: '1', memberName: 'Emmanuel Agani',  memberEmail: 'e.agani@mail.com',  rank: 1, status: 'ACTIVE', joinedAt: '2025-01-15' },
-  { id: '2', memberName: 'Marie Koné',       memberEmail: 'm.kone@mail.com',   rank: 2, status: 'ACTIVE', joinedAt: '2025-01-15' },
-  { id: '3', memberName: 'Jean Kouassi',     memberEmail: 'j.kouassi@mail.com',rank: 3, status: 'ACTIVE', joinedAt: '2025-02-01' },
-  { id: '4', memberName: 'Fatou Diallo',     memberEmail: 'f.diallo@mail.com', rank: 4, status: 'LATE',   joinedAt: '2025-02-10' },
-];
-
-const fallbackPayments: EpargnePayment[] = [
-  { id: '1', reference: 'PAY-EP-001', groupName: 'Groupe Cocody Riviera', memberName: 'Emmanuel Agani', memberEmail: 'e.agani@mail.com', amount: 500000, paymentMethod: 'WAVE',         status: 'PENDING',   createdAt: '2025-10-15' },
-  { id: '2', reference: 'PAY-EP-002', groupName: 'Groupe Bingerville',    memberName: 'Marie Koné',      memberEmail: 'm.kone@mail.com',  amount: 300000, paymentMethod: 'ORANGE_MONEY', status: 'PENDING',   createdAt: '2025-10-14' },
-  { id: '3', reference: 'PAY-EP-003', groupName: 'Groupe Cocody Riviera', memberName: 'Jean Kouassi',    memberEmail: 'j.kouassi@mail.com',amount: 500000, paymentMethod: 'WAVE',        status: 'VALIDATED', createdAt: '2025-09-15' },
-];
-
-// ── Utilitaires ────────────────────────────────────────────
 const emptyForm = {
   id: '', groupName: '', propertyId: '', propertyTitle: '',
   targetAmount: 0, monthlyContribution: 500000, maxMembers: 10, status: 'ACTIVE',
@@ -145,27 +110,49 @@ export default function AdminEpargnePierrePage() {
     setLoading(true);
     try {
       const [g, p] = await Promise.all([
-        api.get('/epargne-pierre/groups').catch(() => ({ data: fallbackGroups })),
-        api.get('/epargne-pierre/payments/all').catch(() => ({ data: fallbackPayments })),
+        api.get('/epargne-pierre/groups'),
+        api.get('/epargne-pierre/payments/all'),
       ]);
-      const groupData = g.data?.length ? g.data : fallbackGroups;
+      const groupData: EpargneGroup[] = g.data || [];
       setGroups(groupData);
-      setPayments(p.data?.length ? p.data : fallbackPayments);
+      setPayments(p.data || []);
       if (groupData[0]) {
         setSelectedGroup(groupData[0]);
         loadMembers(groupData[0].id);
       }
+    } catch {
+      notifyError('Impossible de charger les groupes. Vérifiez votre connexion.');
     } finally {
       setLoading(false);
+    }
+  }
+
+  function apiMessage(err: unknown, fallback: string) {
+    const e = err as { response?: { data?: { message?: string } } };
+    return e.response?.data?.message || fallback;
+  }
+
+  const [newMemberEmail, setNewMemberEmail] = useState('');
+  async function addMember(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selectedGroup || !newMemberEmail.trim()) return;
+    try {
+      await api.post(`/epargne-pierre/groups/${selectedGroup.id}/members`, { email: newMemberEmail.trim() });
+      notify('Membre ajouté.');
+      setNewMemberEmail('');
+      await loadMembers(selectedGroup.id);
+      await load();
+    } catch (err) {
+      notifyError(apiMessage(err, 'Impossible d\'ajouter ce membre.'));
     }
   }
 
   async function loadMembers(groupId: string) {
     try {
       const { data } = await api.get(`/epargne-pierre/groups/${groupId}/members`);
-      setMembers(data?.length ? data : fallbackMembers);
+      setMembers(data || []);
     } catch {
-      setMembers(fallbackMembers);
+      setMembers([]);
     }
   }
 
@@ -194,16 +181,16 @@ export default function AdminEpargnePierrePage() {
       delete payload.id;
 
       if (wasEditing) {
-        await api.put(`/epargne-pierre/groups/${editingId}`, payload).catch(() => {});
+        await api.put(`/epargne-pierre/groups/${editingId}`, payload);
         notify('Groupe modifié.');
       } else {
-        await api.post('/epargne-pierre/groups', payload).catch(() => {});
+        await api.post('/epargne-pierre/groups', payload);
         notify('Groupe créé.');
       }
       resetForm();
       await load();
-    } catch {
-      notifyError('Impossible d\'enregistrer le groupe.');
+    } catch (err) {
+      notifyError(apiMessage(err, 'Impossible d\'enregistrer le groupe.'));
     } finally {
       setSaving(false);
     }
@@ -212,7 +199,7 @@ export default function AdminEpargnePierrePage() {
   // ── Validation / rejet paiement ──
   async function validatePayment(id: string) {
     try {
-      await api.patch(`/epargne-pierre/payments/${id}/validate`).catch(() => {});
+      await api.patch(`/epargne-pierre/payments/${id}/validate`);
       notify('Paiement validé.');
       await load();
     } catch {
@@ -223,7 +210,7 @@ export default function AdminEpargnePierrePage() {
   async function rejectPayment(id: string) {
     if (!confirm('Rejeter ce versement ?')) return;
     try {
-      await api.patch(`/epargne-pierre/payments/${id}/reject`).catch(() => {});
+      await api.patch(`/epargne-pierre/payments/${id}/reject`);
       notify('Paiement rejeté.');
       await load();
     } catch {
@@ -520,6 +507,13 @@ export default function AdminEpargnePierrePage() {
                     </span>
                   </p>
                 </div>
+              )}
+              {selectedGroup && (
+                <form onSubmit={addMember} className="flex flex-wrap gap-2 border-b border-slate-100 px-5 py-3">
+                  <input type="email" required value={newMemberEmail} onChange={e => setNewMemberEmail(e.target.value)}
+                    placeholder="Email du client à ajouter" className="input flex-1"/>
+                  <button className="btn-primary">Ajouter un membre</button>
+                </form>
               )}
               {members.length === 0 ? (
                 <p className="p-8 text-center font-bold text-slate-400">Aucun membre dans ce groupe.</p>

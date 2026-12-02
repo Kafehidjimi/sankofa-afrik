@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BarChart3, Building2, HandCoins, Home, Play, Plus, ShieldCheck, TrendingUp, Users, Wallet } from "lucide-react";
+import { Award, BarChart3, Building2, HandCoins, Home, Play, Plus, ShieldCheck, TrendingUp, Users, Wallet } from "lucide-react";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { Footer } from "@/components/layout/Footer";
 import { getPublicCms } from "@/features/cms/services/cmsService";
+import { mediaUrl } from "@/lib/api";
+import { DEFAULT_SOCIAL_PROOF, DEFAULT_STATS } from "@/lib/siteStats";
 
 const fallbackSlides=[
  {title:"Investissez, devenez propriétaire", subtitle:"Achetez, investissez et construisez votre patrimoine immobilier avec Sankofa Afrik.", imageUrl:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=2400&auto=format&fit=crop", ctaLabel:"Découvrir les biens", ctaUrl:"/marketplace"}
@@ -18,7 +20,7 @@ const defaultServices = [
   { title: "Épargne Pierre",           description: "Épargnez progressivement pour accéder à la propriété immobilière en toute sécurité.",       icon: "Wallet"     },
 ];
 
-const icons:any={Home,TrendingUp,Users,Wallet,ShieldCheck,Building2,HandCoins,BarChart3};
+const icons:any={Home,TrendingUp,Users,Wallet,ShieldCheck,Building2,HandCoins,BarChart3,Award,Shield:ShieldCheck};
 
 function parseHomepageContent(value: unknown) {
   if (typeof value !== 'string') return value && typeof value === 'object' ? value as Record<string, any> : {};
@@ -52,9 +54,8 @@ export default function HomePage(){
      ? { ...s, title: 'Épargne Pierre', description: 'Épargnez progressivement pour accéder à la propriété immobilière en toute sécurité.', icon: 'Wallet' }
      : s
  );
- const stats=homepageContent.stats?.length
-   ? homepageContent.stats.map((stat: any) => ({ i: icons[stat.icon] || Building2, v: stat.value, t: stat.label }))
-   : [{i:Building2,v:"450+",t:"Biens disponibles"},{i:HandCoins,v:"3,5 Mds+",t:"FCFA investis"},{i:Users,v:"1200+",t:"Investisseurs"},{i:ShieldCheck,v:"98%",t:"Taux de satisfaction"},{i:BarChart3,v:"250 M+",t:"Revenus distribués"}];
+ const stats=(homepageContent.stats?.length ? homepageContent.stats : DEFAULT_STATS)
+   .map((stat: any) => ({ i: icons[stat.icon] || Building2, v: stat.value, t: stat.label }));
  const whyUs = homepageContent.whyUs?.length ? homepageContent.whyUs : [
    { title: 'Notaire', description: 'Un accompagnement notarial à chaque étape.' },
    { title: 'Contrats digitaux', description: 'Des documents accessibles et traçables.' },
@@ -64,7 +65,7 @@ export default function HomePage(){
 
  return <><PublicHeader/><main className="sankofa-page">
   <section className="hero-premium relative overflow-hidden text-white">
-   <div className="absolute inset-0 bg-cover bg-center" style={{backgroundImage:`url(${hero.imageUrl || fallbackSlides[0].imageUrl})`}} />
+   <div className="absolute inset-0 bg-cover bg-center" style={{backgroundImage:`url(${mediaUrl(hero.imageUrl) || fallbackSlides[0].imageUrl})`}} />
    <div className="hero-blue-overlay" />
    <button className="hero-arrow hero-arrow-left" aria-label="Image précédente">‹</button>
    <button className="hero-arrow hero-arrow-right" aria-label="Image suivante">›</button>
@@ -77,14 +78,14 @@ export default function HomePage(){
       <Link className="btn-red" href={hero.ctaUrl || "/marketplace"}>{hero.ctaLabel || "Découvrir les biens"}</Link>
       <Link className="btn-outline-white" href="/comment-ca-marche">{hero.secondaryCtaLabel || 'Comment ça marche'} <Play size={15} className="ml-4 fill-white"/></Link>
      </div>
-    <div className="mt-11 flex items-center gap-6"><div className="flex -space-x-3">{[1,2,3,4].map((a)=><span key={a} className="grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-white text-xs font-black text-sankofa-navy">{a}</span>)}<span className="grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-sankofa-blue"><Plus size={20}/></span></div><p className="max-w-[310px] text-sm font-bold leading-tight text-white/95">{hero.socialProof || 'Plus de 1200+ investisseurs nous font déjà confiance'}</p></div>
+    <div className="mt-11 flex items-center gap-6"><div className="flex -space-x-3">{[1,2,3,4].map((a)=><span key={a} className="grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-white text-xs font-black text-sankofa-navy">{a}</span>)}<span className="grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-sankofa-blue"><Plus size={20}/></span></div><p className="max-w-[310px] text-sm font-bold leading-tight text-white/95">{hero.socialProof || DEFAULT_SOCIAL_PROOF}</p></div>
     </div>
    </div>
   </section>
 
   <section className="full-shell -mt-12 relative z-20">
    <div className="grid rounded-2xl bg-white p-6 shadow-xl md:grid-cols-5">
-    {stats.map((s)=>{const I=s.i;return <div key={s.t} className="flex items-center justify-center gap-4 border-slate-200 py-3 md:border-r last:border-r-0"><I className="text-sankofa-blue"/><div><p className="text-3xl font-black text-sankofa-navy">{s.v}</p><p className="text-sm text-slate-500">{s.t}</p></div></div>})}
+    {stats.map((s: { i: typeof Building2; v: string; t: string })=>{const I=s.i;return <div key={s.t} className="flex items-center justify-center gap-4 border-slate-200 py-3 md:border-r last:border-r-0"><I className="text-sankofa-blue"/><div><p className="text-3xl font-black text-sankofa-navy">{s.v}</p><p className="text-sm text-slate-500">{s.t}</p></div></div>})}
    </div>
   </section>
 

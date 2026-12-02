@@ -17,7 +17,8 @@ import {
   Users,
   Wallet,
 } from 'lucide-react';
-import { getStoredUser } from '@/lib/auth';
+import { useEffect, useState } from 'react';
+import { getStoredUser, type SankofaUser } from '@/lib/auth';
 
 const items = [
   { label: 'Dashboard', href: '/dashboard', icon: BarChart3 },
@@ -35,7 +36,9 @@ const items = [
 
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const user = getStoredUser();
+  // Lu après l'affichage pour éviter une différence entre le serveur et le navigateur
+  const [user, setUser] = useState<SankofaUser | null>(null);
+  useEffect(() => { setUser(getStoredUser()); }, []);
 
   return (
     <div className="min-h-screen bg-slate-50 text-sankofa-navy">
@@ -94,10 +97,10 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
 
             <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sankofa-blue font-black text-white">
-                {(user?.name || 'AK').slice(0, 2).toUpperCase()}
+                {(user?.name || 'CS').slice(0, 2).toUpperCase()}
               </div>
               <div className="hidden md:block">
-                <p className="text-sm font-black">{user?.name || 'ABEU KPIDI FREDERIC'}</p>
+                <p className="text-sm font-black">{user?.name || 'Client Sankofa'}</p>
                 <p className="text-xs text-slate-500">Client Sankofa Afrik</p>
               </div>
             </div>

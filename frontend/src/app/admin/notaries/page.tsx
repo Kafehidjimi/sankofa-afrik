@@ -29,7 +29,7 @@ function statusClass(status: string) {
 const emptyForm = {
   id: '', firstName: '', lastName: '', email: '',
   phone: '', officeName: '', address: '', city: 'Abidjan',
-  licenseNumber: '', status: 'ACTIVE',
+  licenseNumber: '', status: 'ACTIVE', password: '',
 };
 
 // ── Page principale ────────────────────────────────────────
@@ -98,6 +98,7 @@ export default function AdminNotariesPage() {
       const editingId  = form.id;
       const payload    = { ...form };
       delete payload.id;
+      if (wasEditing || !payload.password) delete payload.password;
 
       if (wasEditing) {
         await updateNotary(editingId, payload);
@@ -216,6 +217,14 @@ export default function AdminNotariesPage() {
               onChange={e => setForm({ ...form, email: e.target.value })}
               className="input" placeholder="notaire@cabinet.ci"/>
           </Field>
+
+          {!form.id && (
+            <Field label="Mot de passe initial * (8 caractères min.)">
+              <input type="password" value={form.password || ''} minLength={8}
+                onChange={e => setForm({ ...form, password: e.target.value })}
+                className="input" placeholder="À transmettre au notaire"/>
+            </Field>
+          )}
 
           <Field label="Téléphone">
             <input value={form.phone}

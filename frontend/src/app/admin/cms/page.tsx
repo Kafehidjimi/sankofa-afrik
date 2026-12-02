@@ -6,6 +6,7 @@ import {
   Plus, Trash2, CheckCircle2, Globe
 } from 'lucide-react';
 import { getCmsContent, saveCmsContent } from '@/features/cms/services/cmsService';
+import { DEFAULT_SOCIAL_PROOF, DEFAULT_STATS } from '@/lib/siteStats';
 
 // ── Page principale ────────────────────────────────────────
 export default function AdminCmsPage() {
@@ -115,10 +116,16 @@ export default function AdminCmsPage() {
       {error   && <p className="rounded-xl bg-red-50 p-3 font-bold text-red-700">❌ {error}</p>}
 
       {/* ── Lien vers le site ── */}
-      <a href="http://localhost:3000" target="_blank"
-        className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-sankofa-blue hover:bg-blue-50 transition w-max">
-        <Globe size={16}/> Voir le site public →
-      </a>
+      <div className="flex flex-wrap gap-2">
+        <a href="/" target="_blank" rel="noreferrer"
+          className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-sankofa-blue hover:bg-blue-50 transition w-max">
+          <Globe size={16}/> Voir le site public →
+        </a>
+        <a href="/admin/cms/photos"
+          className="flex items-center gap-2 rounded-xl bg-sankofa-navy px-4 py-3 text-sm font-black text-white hover:opacity-90 transition w-max">
+          Photos et réalisations →
+        </a>
+      </div>
 
       {/* ── Onglets ── */}
       <div className="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-1">
@@ -165,7 +172,7 @@ export default function AdminCmsPage() {
               <Field label="Texte social proof">
                 <input value={cms.hero?.socialProof || ''}
                   onChange={e => setCms({ ...cms, hero: { ...cms.hero, socialProof: e.target.value } })}
-                  className="input" placeholder="Plus de 1200+ investisseurs nous font confiance"/>
+                  className="input" placeholder="Plus de 50 investisseurs nous font confiance"/>
               </Field>
             </Section>
           )}
@@ -198,7 +205,7 @@ export default function AdminCmsPage() {
                           newStats[i] = { ...newStats[i], value: e.target.value };
                           setCms({ ...cms, stats: newStats });
                         }}
-                        className="input" placeholder="450+"/>
+                        className="input" placeholder="250+"/>
                     </Field>
                     <Field label="Label">
                       <input value={stat.label || ''}
@@ -397,17 +404,17 @@ export default function AdminCmsPage() {
               <Field label="Téléphone">
                 <input value={cms.contact?.phone || ''}
                   onChange={e => setCms({ ...cms, contact: { ...cms.contact, phone: e.target.value } })}
-                  className="input" placeholder="+225 07 00 00 00 00"/>
+                  className="input" placeholder="+225 27 22 24 75 07"/>
               </Field>
               <Field label="Email">
                 <input value={cms.contact?.email || ''}
                   onChange={e => setCms({ ...cms, contact: { ...cms.contact, email: e.target.value } })}
-                  className="input" placeholder="contact@sankofaafrik.com"/>
+                  className="input" placeholder="Sankofaafrik@gmail.com"/>
               </Field>
               <Field label="WhatsApp (numéro international)">
                 <input value={cms.contact?.whatsapp || ''}
                   onChange={e => setCms({ ...cms, contact: { ...cms.contact, whatsapp: e.target.value } })}
-                  className="input" placeholder="2250700000000"/>
+                  className="input" placeholder="2250749781485"/>
               </Field>
               <Field label="Horaires d'ouverture">
                 <input value={cms.contact?.hours || ''}
@@ -537,15 +544,9 @@ function defaultCms() {
       subtitle: 'La plateforme immobilière sécurisée qui vous permet d\'acheter, d\'investir, de devenir copropriétaire ou d\'épargner pour accéder à la propriété.',
       ctaPrimary: 'Investir',
       ctaSecondary: 'Comment ça marche',
-      socialProof: 'Plus de 1200+ investisseurs nous font confiance',
+      socialProof: DEFAULT_SOCIAL_PROOF,
     },
-    stats: [
-      { value: '450+',   label: 'Biens disponibles', icon: 'Building2'  },
-      { value: '3,5 Mds+',label: 'FCFA investis',   icon: 'TrendingUp' },
-      { value: '1200+',  label: 'Investisseurs',     icon: 'Users'      },
-      { value: '98%',    label: 'Taux de satisfaction',icon: 'Shield'   },
-      { value: '250 M+', label: 'Revenus distribués', icon: 'BarChart3' },
-    ],
+    stats: DEFAULT_STATS.map(s => ({ ...s })),
     services: [
       { title: 'Achat immobilier',          description: 'Achetez seul votre bien immobilier en toute sécurité.',                          icon: 'Home',      imageUrl: '' },
       { title: 'Investissement immobilier', description: 'Investissez dans des projets immobiliers structurés.',                           icon: 'TrendingUp',imageUrl: '' },
@@ -562,10 +563,10 @@ function defaultCms() {
       { name: 'Marie D.',    role: 'Copropriétaire · Bassam',  text: 'Le suivi est exemplaire et l\'équipe très réactive.',                    rating: 5 },
     ],
     contact: {
-      address: 'Cocody, Abidjan, Côte d\'Ivoire',
-      phone: '+225 07 00 00 00 00',
-      email: 'contact@sankofaafrik.com',
-      whatsapp: '2250700000000',
+      address: '2 Plateaux Vallon, rue Émile Boga Doudou, Immeuble Vanda RDC Appartement 01',
+      phone: '+225 27 22 24 75 07',
+      email: 'Sankofaafrik@gmail.com',
+      whatsapp: '2250749781485',
       hours: 'Lun-Ven 8h-18h · Sam 9h-14h',
     },
   };

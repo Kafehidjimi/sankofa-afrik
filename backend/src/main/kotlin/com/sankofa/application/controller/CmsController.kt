@@ -1,23 +1,31 @@
 package com.sankofa.application.controller
 
+import jakarta.annotation.security.RolesAllowed
+import com.sankofa.application.security.Roles
+import jakarta.annotation.security.PermitAll
+
 import com.sankofa.application.service.*
 import jakarta.ws.rs.*
 import jakarta.ws.rs.core.MediaType
 import java.util.UUID
 
+@RolesAllowed(Roles.SUPER_ADMIN, Roles.ADMIN)
 @Path("/api/cms")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 class CmsController(private val service: CmsService) {
 
+    @PermitAll
     @GET
     @Path("/public")
     fun publicSite() = service.publicSite()
 
+    @PermitAll
     @GET
     @Path("/pages")
     fun pages() = service.pages()
 
+    @PermitAll
     @GET
     @Path("/pages/{slug}")
     fun page(@PathParam("slug") slug: String) = service.page(slug)
@@ -26,6 +34,7 @@ class CmsController(private val service: CmsService) {
     @Path("/pages")
     fun savePage(request: CmsPageRequest) = service.savePage(request)
 
+    @PermitAll
     @GET
     @Path("/sliders")
     fun sliders() = service.sliders(false)
@@ -42,6 +51,7 @@ class CmsController(private val service: CmsService) {
     @Path("/sliders/{id}")
     fun deleteSlider(@PathParam("id") id: UUID) = mapOf("deleted" to service.deleteSlider(id))
 
+    @PermitAll
     @GET
     @Path("/services")
     fun cmsServices() = service.services(false)
@@ -58,6 +68,7 @@ class CmsController(private val service: CmsService) {
     @Path("/services/{id}")
     fun deleteService(@PathParam("id") id: UUID) = mapOf("deleted" to service.deleteService(id))
 
+    @PermitAll
     @GET
     @Path("/faq")
     fun faq() = service.faqs(false)
@@ -74,6 +85,7 @@ class CmsController(private val service: CmsService) {
     @Path("/faq/{id}")
     fun deleteFaq(@PathParam("id") id: UUID) = mapOf("deleted" to service.deleteFaq(id))
 
+    @PermitAll
     @GET
     @Path("/testimonials")
     fun testimonials() = service.testimonials()
@@ -90,6 +102,7 @@ class CmsController(private val service: CmsService) {
     @Path("/testimonials/{id}")
     fun deleteTestimonial(@PathParam("id") id: UUID) = mapOf("deleted" to service.deleteSimple("cms_testimonials", id))
 
+    @PermitAll
     @GET
     @Path("/partners")
     fun partners() = service.partners()
@@ -106,6 +119,7 @@ class CmsController(private val service: CmsService) {
     @Path("/partners/{id}")
     fun deletePartner(@PathParam("id") id: UUID) = mapOf("deleted" to service.deleteSimple("cms_partners", id))
 
+    @PermitAll
     @GET
     @Path("/team")
     fun team() = service.team()
@@ -123,6 +137,7 @@ class CmsController(private val service: CmsService) {
     fun deleteTeam(@PathParam("id") id: UUID) = mapOf("deleted" to service.deleteSimple("cms_team", id))
 
 
+    @PermitAll
     @GET
     @Path("/realizations")
     fun realizations() = service.realizations()
@@ -139,6 +154,7 @@ class CmsController(private val service: CmsService) {
     @Path("/realizations/{id}")
     fun deleteRealization(@PathParam("id") id: UUID) = mapOf("deleted" to service.deleteSimple("cms_realizations", id))
 
+    @PermitAll
     @POST
     @Path("/contacts")
     fun contact(request: CmsContactRequest) = service.contact(request)
@@ -147,6 +163,7 @@ class CmsController(private val service: CmsService) {
     @Path("/contacts")
     fun contacts() = service.contacts()
 
+    @PermitAll
     @GET
     @Path("/settings")
     fun settings() = service.settings()

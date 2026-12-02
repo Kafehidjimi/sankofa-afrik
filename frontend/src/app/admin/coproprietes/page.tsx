@@ -131,7 +131,7 @@ export default function AdminCopropriétésPage() {
         await updateCopropriete(editingId, payload);
         notify('Copropriété modifiée.');
       } else {
-        await createCopropriete(payload);
+        await createCopropriete({ name: payload.name, description: payload.description || null, address: payload.address || null, city: payload.city || null, sourcePropertyId: payload.propertyId || null, managementFee: Number(payload.managementFeeRate || 0) });
         notify('Copropriété créée.');
       }
       reset();
@@ -393,8 +393,8 @@ export default function AdminCopropriétésPage() {
                           <span>🏠 {c.totalUnits || 0} lots</span>
                           <span>👥 {c.membersCount || 0} copropriétaires</span>
                           <span>💰 Gestion : {c.managementFeeRate || 0}%</span>
-                          {c.annualBudget > 0 && (
-                            <span>📊 Budget : {formatCurrency(c.annualBudget)}/an</span>
+                          {(c.annualBudget || 0) > 0 && (
+                            <span>📊 Budget : {formatCurrency(c.annualBudget || 0)}/an</span>
                           )}
                         </div>
                       </div>

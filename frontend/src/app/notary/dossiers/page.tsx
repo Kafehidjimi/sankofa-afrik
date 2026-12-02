@@ -1,4 +1,5 @@
 'use client';
+import { openProtectedFile } from '@/lib/api';
 
 import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, FileText } from 'lucide-react';
@@ -154,7 +155,7 @@ export default function NotaryDossiersPage() {
                     <td className="px-6 py-4">
                       {item.contractReference ? (
                         <a
-                          href={notaryContractPdfUrl(item.id)}
+                          href={notaryContractPdfUrl(item.id)} onClick={(e) => { e.preventDefault(); openProtectedFile(notaryContractPdfUrl(item.id)); }}
                           target="_blank"
                           className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-black text-sankofa-blue"
                         >

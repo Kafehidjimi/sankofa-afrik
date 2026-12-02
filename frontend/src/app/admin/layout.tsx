@@ -42,6 +42,7 @@ const menu = [
   { label: 'Support', href: '/admin/support', icon: HelpCircle },
   { label: 'Comptabilité', href: '/admin/accounting', icon: CreditCard },
   { label: 'CMS Site', href: '/admin/cms', icon: FileCheck2 },
+  { label: 'Photos du site', href: '/admin/cms/photos', icon: FileCheck2 },
   { label: 'Audit', href: '/admin/audit', icon: ShieldCheck },
   { label: 'Paramètres', href: '/admin/settings', icon: Settings },
 ];

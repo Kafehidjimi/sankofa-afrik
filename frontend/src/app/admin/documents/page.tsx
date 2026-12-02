@@ -5,7 +5,7 @@ import {
   FileText, Search, RefreshCw, Download,
   CheckCircle2, XCircle, Clock, Eye, Filter
 } from 'lucide-react';
-import { api, API_ORIGIN } from '@/lib/api';
+import { api, API_ORIGIN, openProtectedFile } from '@/lib/api';
 import { formatCurrency } from '@/features/property/services/propertyService';
 
 // ── Types ──────────────────────────────────────────────────
@@ -24,14 +24,6 @@ type Document = {
   propertyTitle?: string;
   createdAt?: string;
 };
-
-// ── Données de démonstration ───────────────────────────────
-const fallbackDocs: Document[] = [
-  { id: '1', reference: 'DOC-001', userEmail: 'e.agani@mail.com',   userName: 'Emmanuel Agani', documentType: 'CONTRACT',    category: 'LEGAL',    fileName: 'contrat_villa_riviera.pdf',    fileUrl: '', status: 'VALIDATED', propertyTitle: 'Villa Riviera Golf 4',   createdAt: '2025-10-01' },
-  { id: '2', reference: 'DOC-002', userEmail: 'm.kone@mail.com',    userName: 'Marie Koné',     documentType: 'KYC',         category: 'IDENTITY', fileName: 'cni_marie_kone.pdf',           fileUrl: '', status: 'PENDING',   propertyTitle: '',                        createdAt: '2025-10-05' },
-  { id: '3', reference: 'DOC-003', userEmail: 'j.kouassi@mail.com', userName: 'Jean Kouassi',   documentType: 'TITLE_DEED',  category: 'PROPERTY', fileName: 'titre_foncier_terrain.pdf',    fileUrl: '', status: 'VALIDATED', propertyTitle: 'Terrain Bingerville 600m²',createdAt: '2025-09-15' },
-  { id: '4', reference: 'DOC-004', userEmail: 'f.diallo@mail.com',  userName: 'Fatou Diallo',   documentType: 'INVOICE',     category: 'FINANCIAL',fileName: 'facture_dossier_001.pdf',      fileUrl: '', status: 'ARCHIVED',  propertyTitle: 'Résidence Prestige',      createdAt: '2025-08-20' },
-];
 
 // ── Utilitaires ────────────────────────────────────────────
 function statusLabel(status: string) {
@@ -120,9 +112,9 @@ export default function AdminDocumentsPage() {
     setLoading(true);
     try {
       const { data } = await api.get('/documents');
-      setDocs(data?.length ? data : fallbackDocs);
+      setDocs(Array.isArray(data) ? data : []);
     } catch {
-      setDocs(fallbackDocs);
+      setDocs([]);
     } finally {
       setLoading(false);
     }
@@ -135,8 +127,8 @@ export default function AdminDocumentsPage() {
       await api.patch(`/documents/${id}/validate`);
       notify('Document validé.');
       await load();
-    } catch {
-      notifyError('Impossible de valider ce document.');
+    } catch (err: any) {
+      notifyError(err?.response?.data?.message || 'Impossible de valider ce document.');
     }
   }
 
@@ -146,8 +138,8 @@ export default function AdminDocumentsPage() {
       await api.patch(`/documents/${id}/reject`);
       notify('Document rejeté.');
       await load();
-    } catch {
-      notifyError('Impossible de rejeter ce document.');
+    } catch (err: any) {
+      notifyError(err?.response?.data?.message || 'Impossible de rejeter ce document.');
     }
   }
 
@@ -304,7 +296,7 @@ export default function AdminDocumentsPage() {
                       <div className="flex gap-2">
                         {doc.fileUrl && (
                           <a
-                            href={doc.fileUrl.startsWith('/') ? `${API_ORIGIN}${doc.fileUrl}` : doc.fileUrl}
+                            href={doc.fileUrl.startsWith('/') ? `${API_ORIGIN}${doc.fileUrl}` : doc.fileUrl} onClick={(e) => { e.preventDefault(); openProtectedFile(doc.fileUrl.startsWith('/') ? `${API_ORIGIN}${doc.fileUrl}` : doc.fileUrl); }}
                             target="_blank"
                             className="flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-black text-slate-600 hover:bg-slate-50 transition">
                             <Eye size={12}/> Voir
