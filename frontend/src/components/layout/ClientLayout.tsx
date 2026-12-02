@@ -17,7 +17,8 @@ import {
   Users,
   Wallet,
 } from 'lucide-react';
-import { getStoredUser } from '@/lib/auth';
+import { useEffect, useState } from 'react';
+import { getStoredUser, type SankofaUser } from '@/lib/auth';
 
 const items = [
   { label: 'Dashboard', href: '/dashboard', icon: BarChart3 },
@@ -35,7 +36,9 @@ const items = [
 
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const user = getStoredUser();
+  // Lu après l'affichage pour éviter une différence entre le serveur et le navigateur
+  const [user, setUser] = useState<SankofaUser | null>(null);
+  useEffect(() => { setUser(getStoredUser()); }, []);
 
   return (
     <div className="min-h-screen bg-slate-50 text-sankofa-navy">
