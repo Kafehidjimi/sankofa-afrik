@@ -102,9 +102,9 @@ export default function AdminSupportPage() {
     setLoading(true);
     try {
       const { data } = await api.get('/support/tickets');
-      setTickets(data?.length ? data : fallbackTickets);
+      setTickets(data || []);
     } catch {
-      setTickets(fallbackTickets);
+      setTickets([]);
     } finally {
       setLoading(false);
     }

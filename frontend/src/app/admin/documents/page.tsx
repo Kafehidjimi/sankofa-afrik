@@ -120,9 +120,9 @@ export default function AdminDocumentsPage() {
     setLoading(true);
     try {
       const { data } = await api.get('/documents');
-      setDocs(data?.length ? data : fallbackDocs);
+      setDocs(data || []);
     } catch {
-      setDocs(fallbackDocs);
+      setDocs([]);
     } finally {
       setLoading(false);
     }

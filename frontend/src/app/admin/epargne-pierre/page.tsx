@@ -163,9 +163,9 @@ export default function AdminEpargnePierrePage() {
   async function loadMembers(groupId: string) {
     try {
       const { data } = await api.get(`/epargne-pierre/groups/${groupId}/members`);
-      setMembers(data?.length ? data : fallbackMembers);
+      setMembers(data || []);
     } catch {
-      setMembers(fallbackMembers);
+      setMembers([]);
     }
   }
 
