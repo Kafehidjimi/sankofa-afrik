@@ -6,6 +6,7 @@ import {
   Plus, Trash2, CheckCircle2, Globe
 } from 'lucide-react';
 import { getCmsContent, saveCmsContent } from '@/features/cms/services/cmsService';
+import { DEFAULT_SOCIAL_PROOF, DEFAULT_STATS } from '@/lib/siteStats';
 
 // ── Page principale ────────────────────────────────────────
 export default function AdminCmsPage() {
@@ -165,7 +166,7 @@ export default function AdminCmsPage() {
               <Field label="Texte social proof">
                 <input value={cms.hero?.socialProof || ''}
                   onChange={e => setCms({ ...cms, hero: { ...cms.hero, socialProof: e.target.value } })}
-                  className="input" placeholder="Plus de 1200+ investisseurs nous font confiance"/>
+                  className="input" placeholder="Plus de 50 investisseurs nous font confiance"/>
               </Field>
             </Section>
           )}
@@ -198,7 +199,7 @@ export default function AdminCmsPage() {
                           newStats[i] = { ...newStats[i], value: e.target.value };
                           setCms({ ...cms, stats: newStats });
                         }}
-                        className="input" placeholder="450+"/>
+                        className="input" placeholder="250+"/>
                     </Field>
                     <Field label="Label">
                       <input value={stat.label || ''}
@@ -537,15 +538,9 @@ function defaultCms() {
       subtitle: 'La plateforme immobilière sécurisée qui vous permet d\'acheter, d\'investir, de devenir copropriétaire ou d\'épargner pour accéder à la propriété.',
       ctaPrimary: 'Investir',
       ctaSecondary: 'Comment ça marche',
-      socialProof: 'Plus de 1200+ investisseurs nous font confiance',
+      socialProof: DEFAULT_SOCIAL_PROOF,
     },
-    stats: [
-      { value: '450+',   label: 'Biens disponibles', icon: 'Building2'  },
-      { value: '3,5 Mds+',label: 'FCFA investis',   icon: 'TrendingUp' },
-      { value: '1200+',  label: 'Investisseurs',     icon: 'Users'      },
-      { value: '98%',    label: 'Taux de satisfaction',icon: 'Shield'   },
-      { value: '250 M+', label: 'Revenus distribués', icon: 'BarChart3' },
-    ],
+    stats: DEFAULT_STATS.map(s => ({ ...s })),
     services: [
       { title: 'Achat immobilier',          description: 'Achetez seul votre bien immobilier en toute sécurité.',                          icon: 'Home',      imageUrl: '' },
       { title: 'Investissement immobilier', description: 'Investissez dans des projets immobiliers structurés.',                           icon: 'TrendingUp',imageUrl: '' },

@@ -7,6 +7,18 @@ import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
 import { api } from '@/lib/api';
 import { getPublicCms } from '@/features/cms/services/cmsService';
+import { DEFAULT_STATS } from '@/lib/siteStats';
+
+const statIcons: Record<string, any> = { Building2, Users, Award, Handshake, ShieldCheck, HandCoins: Handshake, TrendingUp: Handshake, BarChart3: Handshake, Shield: ShieldCheck };
+
+function homepageStats(cms: any) {
+  try {
+    const raw = cms?.settings?.homepageContent;
+    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (Array.isArray(parsed?.stats) && parsed.stats.length) return parsed.stats;
+  } catch {}
+  return DEFAULT_STATS;
+}
 
 const fallbackRealizations = [
   { name: 'Résidence Les Palmiers', title: 'Projet livré', description: 'Programme résidentiel sécurisé avec lots, contrats et accompagnement juridique.', imageUrl: 'https://images.unsplash.com/photo-1600607688969-a5bfcd646154?q=80&w=1400&auto=format&fit=crop' },
@@ -22,6 +34,7 @@ export default function Page(){
   getPublicCms().then(setCms).catch(()=>setCms({}));
  },[]);
  const realizations = cms.realizations?.length ? cms.realizations : fallbackRealizations;
+ const stats = homepageStats(cms).slice(0, 4);
  const values = [
   { icon: ShieldCheck, title: 'Sécurité', text: 'Contrats, notaires, documents et paiements suivis.' },
   { icon: Handshake, title: 'Confiance', text: 'Un cadre clair pour clients, investisseurs et partenaires.' },
@@ -46,10 +59,7 @@ export default function Page(){
      <p className="mt-6 whitespace-pre-line text-lg leading-8 text-slate-600">{page?.content || `Sankofa Afrik démocratise l’accès à la propriété et à l’investissement immobilier en Afrique.\n\nNotre mission est de sécuriser les parcours d’achat, d’investissement, de copropriété et d’Épargne Pierre grâce aux contrats, notaires, paiements traçables et comptes financiers séparés.`}</p>
     </div>
     <div className="grid gap-4 sm:grid-cols-2">
-     <Stat icon={Building2} value="450+" label="Biens et actifs" />
-     <Stat icon={Users} value="1200+" label="Investisseurs" />
-     <Stat icon={ShieldCheck} value="98%" label="Satisfaction" />
-     <Stat icon={Handshake} value="3.5 Mds+" label="FCFA investis" />
+     {stats.map((s: any) => <Stat key={s.label} icon={statIcons[s.icon] || Building2} value={s.value} label={s.label} />)}
     </div>
    </div>
   </section>
