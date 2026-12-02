@@ -17,8 +17,12 @@ export default function LoginPage() {
       const res = await login(loginForm);
       saveSession(res.user, res.token);
       redirectAfterLogin(res.user);
-    } catch {
-      setMessage("Identifiants invalides ou serveur indisponible.");
+    } catch (err: any) {
+      if (!err?.response) {
+        setMessage("Serveur indisponible : le backend ne répond pas. Vérifiez qu'il est bien démarré, puis réessayez.");
+      } else {
+        setMessage(err.response.data?.message || "Email ou mot de passe incorrect.");
+      }
     }
   };
 
