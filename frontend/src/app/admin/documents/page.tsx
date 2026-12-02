@@ -5,7 +5,7 @@ import {
   FileText, Search, RefreshCw, Download,
   CheckCircle2, XCircle, Clock, Eye, Filter
 } from 'lucide-react';
-import { api, API_ORIGIN } from '@/lib/api';
+import { api, API_ORIGIN, openProtectedFile } from '@/lib/api';
 import { formatCurrency } from '@/features/property/services/propertyService';
 
 // ── Types ──────────────────────────────────────────────────
@@ -304,7 +304,7 @@ export default function AdminDocumentsPage() {
                       <div className="flex gap-2">
                         {doc.fileUrl && (
                           <a
-                            href={doc.fileUrl.startsWith('/') ? `${API_ORIGIN}${doc.fileUrl}` : doc.fileUrl}
+                            href={doc.fileUrl.startsWith('/') ? `${API_ORIGIN}${doc.fileUrl}` : doc.fileUrl} onClick={(e) => { e.preventDefault(); openProtectedFile(doc.fileUrl.startsWith('/') ? `${API_ORIGIN}${doc.fileUrl}` : doc.fileUrl); }}
                             target="_blank"
                             className="flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-black text-slate-600 hover:bg-slate-50 transition">
                             <Eye size={12}/> Voir

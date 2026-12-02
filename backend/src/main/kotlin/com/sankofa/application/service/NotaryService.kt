@@ -44,7 +44,8 @@ class NotaryService(
     private val paymentDao: PaymentDao,
     private val acquisitionService: AcquisitionService,
     private val userDao: UserDao,
-    private val roleDao: RoleDao
+    private val roleDao: RoleDao,
+    private val hasher: com.sankofa.application.security.PasswordHasher
 ) {
 
     fun listNotaries(): List<NotaryResponse> =
@@ -419,7 +420,9 @@ class NotaryService(
             lastName = request.lastName.trim()
             email = normalizedEmail
             phone = request.phone.trim()
-            passwordHash = request.password ?: "notary123"
+            val initialPassword = request.password?.takeIf { it.length >= 8 }
+                ?: throw BadRequestException("Choisissez un mot de passe d'au moins 8 caractères pour le notaire")
+            passwordHash = hasher.hash(initialPassword)
             roles.add(notaryRole)
         }
         userDao.persist(user)

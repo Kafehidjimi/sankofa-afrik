@@ -1,11 +1,15 @@
 package com.sankofa.application.controller
 
+import jakarta.annotation.security.RolesAllowed
+import com.sankofa.application.security.Roles
+
 import com.sankofa.domain.dao.UserDao
 import com.sankofa.application.service.UserMapper
 import jakarta.ws.rs.*
 import jakarta.ws.rs.core.MediaType
 import java.util.UUID
 
+@RolesAllowed(Roles.SUPER_ADMIN, Roles.ADMIN)
 @Path("/api/users")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
