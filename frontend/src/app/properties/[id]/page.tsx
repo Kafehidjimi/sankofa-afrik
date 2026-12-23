@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Bath, BedDouble, Building2, CheckCircle2, Download, FileText, Heart, MapPin, Ruler, ShieldCheck } from 'lucide-react';
+import { Bath, BedDouble, Building2, CheckCircle2, Download, FileText, MapPin, Ruler, ShieldCheck } from 'lucide-react';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
 import { formatCurrency, getProperty } from '@/features/property/services/propertyService';
@@ -55,7 +55,7 @@ export default async function PropertyDetailsPage({ params }: { params: Promise<
 
             <div className="mt-8 flex flex-wrap items-start justify-between gap-6">
               <div><h1 className="text-4xl font-black text-sankofa-navy">{property.title}</h1><p className="mt-2 flex items-center gap-2 text-sm text-black/55"><MapPin size={17}/> {property.city}, {property.district} {property.address ? `· ${property.address}` : ''}</p></div>
-              <button className="grid h-12 w-12 place-items-center rounded-2xl border text-sankofa-green"><Heart size={21}/></button>
+
             </div>
 
             <div className="mt-6 grid gap-4 md:grid-cols-5">
