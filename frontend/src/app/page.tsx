@@ -68,8 +68,6 @@ export default function HomePage(){
   <section className="hero-premium relative overflow-hidden text-white">
    <div className="absolute inset-0 bg-cover bg-center" style={{backgroundImage:`url(${mediaUrl(hero.imageUrl) || fallbackSlides[0].imageUrl})`}} />
    <div className="hero-blue-overlay" />
-   <button className="hero-arrow hero-arrow-left" aria-label="Image précédente">‹</button>
-   <button className="hero-arrow hero-arrow-right" aria-label="Image suivante">›</button>
    <div className="brand-watermark"><img src="/brand/logo-mark.png" alt=""/></div>
    <div className="hero-content relative z-10 flex min-h-[680px] items-center">
     <div className="hero-copy max-w-[760px]">
