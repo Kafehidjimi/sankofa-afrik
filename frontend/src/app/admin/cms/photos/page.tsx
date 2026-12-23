@@ -26,7 +26,7 @@ const bannerPages = [
   { slug: 'services',          title: 'Services' },
 ];
 
-const serviceIcons = ['Home', 'TrendingUp', 'Users', 'Wallet', 'FileCheck2', 'Landmark', 'Building2', 'ShieldCheck'];
+const serviceIcons = ['Home', 'TrendingUp', 'Users', 'Wallet', 'FileCheck2', 'Landmark', 'Building2', 'ShieldCheck', 'Sofa'];
 
 type Item = Record<string, any>;
 

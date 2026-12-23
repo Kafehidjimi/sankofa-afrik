@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Building2, FileCheck2, HandCoins, Home, Landmark, ShieldCheck, TrendingUp, Users, Wallet } from 'lucide-react';
+import { Building2, FileCheck2, HandCoins, Home, Landmark, ShieldCheck, Sofa, TrendingUp, Users, Wallet } from 'lucide-react';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Footer } from '@/components/layout/Footer';
 import { getPublicCms } from '@/features/cms/services/cmsService';
 import { api, mediaUrl } from '@/lib/api';
 
-const icons:any={Home,TrendingUp,Users,Wallet,ShieldCheck,Building2,HandCoins,Landmark,FileCheck2};
+const icons:any={Home,TrendingUp,Users,Wallet,ShieldCheck,Building2,HandCoins,Landmark,FileCheck2,Sofa};
 const fallbackServices=[
  {title:'Acquisition immobilière',description:'Achat sécurisé de terrains, villas, appartements et immeubles avec dossier, notaire, contrat et compte séquestre.',icon:'Home',imageUrl:'https://images.unsplash.com/photo-1613490493576-7fde63acd811?q=80&w=1000&auto=format&fit=crop'},
  {title:'Investissement immobilier',description:'Souscription à des projets par parts, préfinancement foncier ou travaux contre lots avec suivi de collecte.',icon:'TrendingUp',imageUrl:'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?q=80&w=1000&auto=format&fit=crop'},
@@ -16,6 +16,7 @@ const fallbackServices=[
  {title:'Épargne Pierre',description:'Épargnez collectivement chaque mois avec un groupe sécurisé pour accéder progressivement à la propriété immobilière.',icon:'Wallet',imageUrl:'https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?q=80&w=1000&auto=format&fit=crop'},
  {title:'Assistance notariale',description:'Affectation notaire, vérification juridique, rendez-vous, signatures et génération de contrats premium.',icon:'FileCheck2',imageUrl:'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?q=80&w=1000&auto=format&fit=crop'},
  {title:'Comptes séquestres',description:'Séparation des fonds client, suivi du reste à payer, paiements validés et traçabilité comptable.',icon:'Landmark',imageUrl:'https://images.unsplash.com/photo-1554224155-6726b3ff858f?q=80&w=1000&auto=format&fit=crop'},
+ {title:'Architecture intérieure',description:'Décoration intérieure et finitions de vos maisons, assurées par notre spécialiste en architecture intérieure.',icon:'Sofa',imageUrl:'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=1000&auto=format&fit=crop'},
 ];
 
 export default function Page(){

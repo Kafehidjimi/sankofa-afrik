@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Award, BarChart3, Building2, HandCoins, Home, Play, Plus, ShieldCheck, TrendingUp, Users, Wallet } from "lucide-react";
+import { Award, BarChart3, Building2, HandCoins, Home, Play, Plus, ShieldCheck, Sofa, TrendingUp, Users, Wallet } from "lucide-react";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { Footer } from "@/components/layout/Footer";
 import { getPublicCms } from "@/features/cms/services/cmsService";
@@ -18,9 +18,10 @@ const defaultServices = [
   { title: "Investissement immobilier", description: "Investissez dans des projets immobiliers structurés.",                                      icon: "TrendingUp" },
   { title: "Copropriété",              description: "Gérez lots, charges et assemblées générales.",                                               icon: "Users"      },
   { title: "Épargne Pierre",           description: "Épargnez progressivement pour accéder à la propriété immobilière en toute sécurité.",       icon: "Wallet"     },
+  { title: "Architecture intérieure",   description: "Décoration intérieure et finitions de vos maisons, par notre spécialiste.",               icon: "Sofa"       },
 ];
 
-const icons:any={Home,TrendingUp,Users,Wallet,ShieldCheck,Building2,HandCoins,BarChart3,Award,Shield:ShieldCheck};
+const icons:any={Home,TrendingUp,Users,Wallet,ShieldCheck,Building2,HandCoins,BarChart3,Award,Shield:ShieldCheck,Sofa};
 
 function parseHomepageContent(value: unknown) {
   if (typeof value !== 'string') return value && typeof value === 'object' ? value as Record<string, any> : {};
