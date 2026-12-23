@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Menu, Search, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 const nav = [
   ['/', 'Accueil'],
@@ -25,7 +25,6 @@ export function PublicHeader() {
         {nav.map(([h, l]) => <Link key={l} href={h} className="nav-link">{l}</Link>)}
       </nav>
       <div className="flex items-center gap-3">
-        <Search className="hidden text-white/85 xl:block" size={22} />
         <Link href="/login" className="hidden whitespace-nowrap rounded-lg border border-white/35 px-5 py-3 text-[14px] font-black text-white hover:border-sankofa-red sm:inline-flex">Se connecter</Link>
         <Link href="/register" className="hidden whitespace-nowrap rounded-lg bg-sankofa-red px-5 py-3 text-[14px] font-black text-white md:inline-flex">Créer un compte</Link>
         <button
