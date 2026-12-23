@@ -1,5 +1,10 @@
 package com.sankofa.application.controller
 
+import jakarta.annotation.security.RolesAllowed
+import com.sankofa.application.security.Roles
+import jakarta.annotation.security.PermitAll
+import io.quarkus.security.Authenticated
+
 import com.sankofa.application.service.PropertyService
 import com.sankofa.domain.enums.PropertyMediaType
 import jakarta.ws.rs.BeanParam
@@ -31,6 +36,7 @@ class PropertyUploadForm {
     lateinit var file: FileUpload
 }
 
+@RolesAllowed(Roles.SUPER_ADMIN, Roles.ADMIN)
 @Path("/api/files")
 class FileUploadController(private val propertyService: PropertyService) {
 
@@ -59,6 +65,7 @@ class FileUploadController(private val propertyService: PropertyService) {
         return Triple(finalFileName, "/api/files/$section/$finalFileName", Files.size(destination))
     }
 
+    @Authenticated
     @POST
     @Path("/kyc/upload")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
@@ -67,6 +74,22 @@ class FileUploadController(private val propertyService: PropertyService) {
         val (fileName, fileUrl, fileSize) = saveFile(form.file, "kyc", setOf("pdf", "jpg", "jpeg", "png", "webp"))
         return mapOf("fileName" to fileName, "fileUrl" to fileUrl, "fileSize" to fileSize)
     }
+
+    /** Photos du site (diaporama, réalisations, bannières des pages), envoyées depuis l'admin CMS. */
+    @POST
+    @Path("/cms/upload")
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @Produces(MediaType.APPLICATION_JSON)
+    fun uploadCmsImage(@BeanParam form: PropertyUploadForm): Map<String, Any> {
+        val (fileName, fileUrl, fileSize) = saveFile(form.file, "cms", setOf("jpg", "jpeg", "png", "webp"))
+        return mapOf("fileName" to fileName, "fileUrl" to fileUrl, "fileSize" to fileSize)
+    }
+
+    @PermitAll
+    @GET
+    @Path("/cms/{fileName}")
+    @Produces(MediaType.APPLICATION_OCTET_STREAM)
+    fun getCmsImage(@PathParam("fileName") fileName: String): Response = serve("cms", fileName)
 
     @POST
     @Path("/properties/{propertyId}/photos")
@@ -91,7 +114,11 @@ class FileUploadController(private val propertyService: PropertyService) {
         val cleanName = sanitize(fileName)
         val filePath = uploadDir(section).resolve(cleanName)
         if (!Files.exists(filePath)) return Response.status(Response.Status.NOT_FOUND).build()
-        return Response.ok(filePath.toFile()).header("Content-Disposition", "inline; filename=\"$cleanName\"").build()
+        val type = when (cleanName.substringAfterLast('.', "").lowercase()) {
+            "jpg", "jpeg" -> "image/jpeg"; "png" -> "image/png"; "webp" -> "image/webp"; "pdf" -> "application/pdf"
+            else -> MediaType.APPLICATION_OCTET_STREAM
+        }
+        return Response.ok(filePath.toFile(), type).header("Content-Disposition", "inline; filename=\"$cleanName\"").build()
     }
 
     @GET
@@ -99,11 +126,13 @@ class FileUploadController(private val propertyService: PropertyService) {
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
     fun getKycFile(@PathParam("fileName") fileName: String): Response = serve("kyc", fileName)
 
+    @PermitAll
     @GET
     @Path("/properties/photos/{fileName}")
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
     fun getPropertyPhoto(@PathParam("fileName") fileName: String): Response = serve("properties/photos", fileName)
 
+    @PermitAll
     @GET
     @Path("/properties/documents/{fileName}")
     @Produces(MediaType.APPLICATION_OCTET_STREAM)

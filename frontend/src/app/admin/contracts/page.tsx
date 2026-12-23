@@ -1,4 +1,5 @@
 'use client';
+import { openProtectedFile } from '@/lib/api';
 
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -220,7 +221,7 @@ export default function AdminContractsPage() {
                 {/* Télécharger */}
                 {c.fileUrl && (
                   <a
-                    href={legalDocumentPdfUrl(c.id)}
+                    href={legalDocumentPdfUrl(c.id)} onClick={(e) => { e.preventDefault(); openProtectedFile(legalDocumentPdfUrl(c.id)); }}
                     target="_blank"
                     rel="noreferrer"
                     className="flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-black text-slate-600 hover:bg-slate-50 transition"

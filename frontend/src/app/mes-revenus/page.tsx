@@ -35,7 +35,7 @@ export default function MesRevenusPage() {
     }
     // Données de démonstration — à remplacer par un appel API
     setTimeout(() => {
-      setLines(fallbackLines);
+      setLines([]);
       setLoading(false);
     }, 500);
   }, []);

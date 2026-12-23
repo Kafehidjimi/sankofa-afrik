@@ -1,4 +1,5 @@
 'use client';
+import { openProtectedFile } from '@/lib/api';
 
 import { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, FileText, PenLine } from 'lucide-react';
@@ -99,7 +100,7 @@ export default function NotaryContractsPage() {
               {!contract && ready && <button onClick={() => handleGenerate(dossier)} className="inline-flex items-center gap-2 rounded-xl bg-sankofa-blue px-4 py-2 text-sm font-black text-white"><FileText size={16}/> Générer contrat</button>}
               {!contract && !ready && <a href="/notary/dossiers" className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-black text-sankofa-blue"><CheckCircle2 size={16}/> Valider dans dossiers</a>}
               {contract && notarySignature?.status !== 'SIGNED' && <button onClick={() => handleSign(contract)} className="inline-flex items-center gap-2 rounded-xl bg-sankofa-green px-4 py-2 text-sm font-black text-white"><PenLine size={16}/> Signer notaire</button>}
-              {contract && <a href={legalDocumentPdfUrl(contract.id)} target="_blank" className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-black text-sankofa-blue"><FileText size={16}/> PDF</a>}
+              {contract && <a href={legalDocumentPdfUrl(contract.id)} onClick={(e) => { e.preventDefault(); openProtectedFile(legalDocumentPdfUrl(contract.id)); }} target="_blank" className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-black text-sankofa-blue"><FileText size={16}/> PDF</a>}
             </div>
           </div>
         </div>;

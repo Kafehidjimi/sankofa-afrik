@@ -9,7 +9,7 @@ import {
   requestKycComplement,
   type KycDocument,
 } from '@/features/kyc/services/kycService';
-import { API_ORIGIN } from '@/lib/api';
+import { API_ORIGIN, openProtectedFile } from '@/lib/api';
 import { getStoredUser } from '@/lib/auth';
 
 // ── Utilitaires ────────────────────────────────────────────
@@ -304,11 +304,15 @@ export default function AdminKycPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         {/* Voir le fichier */}
                         <a
-                          href={
-                            doc.fileUrl?.startsWith('/api')
-                              ? `${API_ORIGIN}${doc.fileUrl}`
-                              : `${API_ORIGIN}/api/files/kyc/${doc.fileName}`
-                          }
+                          href="#"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            openProtectedFile(
+                              doc.fileUrl?.startsWith('/api')
+                                ? `${API_ORIGIN}${doc.fileUrl}`
+                                : `${API_ORIGIN}/api/files/kyc/${doc.fileName}`
+                            );
+                          }}
                           target="_blank"
                           className="flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-black text-sankofa-blue hover:bg-slate-50 transition"
                         >

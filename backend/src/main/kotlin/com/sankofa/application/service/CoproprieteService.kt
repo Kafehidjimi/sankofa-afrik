@@ -72,6 +72,30 @@ class CoproprieteService(
     }
 
     @Transactional
+    fun updateCopropriete(id: UUID, request: CoproprieteCreateRequest): CoproprieteResponse {
+        val entity = coproprieteDao.findById(id) ?: throw NotFoundException("Copropriété introuvable")
+        entity.name = request.name
+        entity.description = request.description
+        request.address?.let { entity.address = it }
+        request.city?.let { entity.city = it }
+        request.commune?.let { entity.commune = it }
+        request.syndicName?.let { entity.syndicName = it }
+        request.bankAccountLabel?.let { entity.bankAccountLabel = it }
+        request.bankAccountNumber?.let { entity.bankAccountNumber = it }
+        entity.managementFee = request.managementFee
+        auditService.log("ADMIN", null, "COPROPRIETE_UPDATED", "COPROPRIETE", entity.id, "Copropriete ${entity.reference} modifiee")
+        return toResponse(entity)
+    }
+
+    @Transactional
+    fun archiveCopropriete(id: UUID): CoproprieteResponse {
+        val entity = coproprieteDao.findById(id) ?: throw NotFoundException("Copropriété introuvable")
+        entity.status = CoproprieteStatus.ARCHIVED
+        auditService.log("ADMIN", null, "COPROPRIETE_ARCHIVED", "COPROPRIETE", entity.id, "Copropriete ${entity.reference} archivee")
+        return toResponse(entity)
+    }
+
+    @Transactional
     fun createOwner(request: CoproprietaireCreateRequest): CoproprietaireResponse {
         val owner = Coproprietaire().apply {
             fullName = request.fullName

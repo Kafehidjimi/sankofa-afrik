@@ -1,4 +1,5 @@
 'use client';
+import { openProtectedFile } from '@/lib/api';
 
 import { useEffect, useState } from 'react';
 import { Download, FileText, PenLine } from 'lucide-react';
@@ -59,7 +60,7 @@ export default function MyDocumentsPage() {
             </div>
             <div className="flex gap-2">
               {clientSignature?.status !== 'SIGNED' && <button onClick={() => signAsClient(doc)} className="inline-flex items-center gap-2 rounded-xl bg-sankofa-green px-4 py-2 text-sm font-black text-white"><PenLine size={16}/> Signer</button>}
-              <a href={legalDocumentPdfUrl(doc.id)} target="_blank" className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-black text-sankofa-blue"><Download size={16}/> PDF</a>
+              <a href={legalDocumentPdfUrl(doc.id)} onClick={(e) => { e.preventDefault(); openProtectedFile(legalDocumentPdfUrl(doc.id)); }} target="_blank" className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-black text-sankofa-blue"><Download size={16}/> PDF</a>
             </div>
           </div>
         </div>;

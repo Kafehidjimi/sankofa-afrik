@@ -1,5 +1,9 @@
 package com.sankofa.application.controller
 
+import com.sankofa.application.security.CurrentUser
+import com.sankofa.application.security.Roles
+import jakarta.annotation.security.PermitAll
+import jakarta.annotation.security.RolesAllowed
 import com.sankofa.application.dto.request.AssignNotaryRequest
 import com.sankofa.application.dto.request.CreateNotaryAppointmentRequest
 import com.sankofa.application.dto.request.NotaryCreateRequest
@@ -13,6 +17,7 @@ import jakarta.ws.rs.core.MediaType
 import jakarta.ws.rs.core.Response
 import java.util.UUID
 
+@RolesAllowed(Roles.SUPER_ADMIN, Roles.ADMIN)
 @Path("/api/notaries")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
@@ -20,6 +25,7 @@ class NotaryAdminController(private val notaryService: NotaryService) {
     @GET
     fun list() = notaryService.listNotaries()
 
+    @PermitAll
     @GET
     @Path("/active")
     fun active() = notaryService.activeNotaries()
@@ -51,13 +57,14 @@ class NotaryAdminController(private val notaryService: NotaryService) {
     ) = notaryService.updateAssignmentStatus(id, request)
 }
 
+@RolesAllowed(Roles.SUPER_ADMIN, Roles.ADMIN, Roles.NOTARY)
 @Path("/api/notary")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-class NotaryPortalController(private val notaryService: NotaryService) {
+class NotaryPortalController(private val notaryService: NotaryService, private val currentUser: CurrentUser) {
     @GET
     @Path("/dossiers")
-    fun myDossiers(@QueryParam("email") email: String) = notaryService.dossiersForNotary(email)
+    fun myDossiers(@QueryParam("email") email: String?) = notaryService.dossiersForNotary(currentUser.ownEmail(email))
 
     @POST
     @Path("/appointments")

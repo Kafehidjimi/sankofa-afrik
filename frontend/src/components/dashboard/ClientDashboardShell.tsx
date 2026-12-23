@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Bell, Building2, CreditCard, FileText, Gauge, HandCoins, HelpCircle, Home, Landmark, LockKeyhole, Menu, PiggyBank, Search, TrendingUp, Users } from 'lucide-react';
+import { X, Building2, CreditCard, FileText, Gauge, HandCoins, HelpCircle, Home, Landmark, LockKeyhole, Menu, PiggyBank, TrendingUp, Users } from 'lucide-react';
 import { getStoredUser, isAdminUser, type SankofaUser } from '@/lib/auth';
 import { LogoutButton } from './LogoutButton';
 
@@ -24,6 +24,9 @@ const menu = [
 export function ClientDashboardShell({ children, title = 'Dashboard Client' }: { children: React.ReactNode; title?: string }) {
   const pathname = usePathname();
   const [user, setUser] = useState<SankofaUser | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => { setMobileOpen(false); }, [pathname]);
 
   useEffect(() => {
     const current = getStoredUser();
@@ -62,18 +65,40 @@ export function ClientDashboardShell({ children, title = 'Dashboard Client' }: {
           </div>
         </aside>
 
+        {mobileOpen && (
+          <div className="fixed inset-0 z-40 lg:hidden" onClick={() => setMobileOpen(false)}>
+            <div className="absolute inset-0 bg-black/40" />
+            <aside className="sidebar-dark absolute left-0 top-0 flex h-full w-[260px] flex-col overflow-y-auto px-4 py-5 text-white" onClick={e => e.stopPropagation()}>
+              <Link href="/" className="mb-6 flex items-center gap-3 px-2">
+                <img src="/brand/logo-white.png" alt="Sankofa Afrik" className="h-12 w-auto object-contain" />
+              </Link>
+              <nav className="space-y-1">
+                {menu.map((item) => {
+                  const Icon = item.icon;
+                  const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                  return (
+                    <Link key={item.label} href={item.href} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold ${active ? 'bg-white/12 text-white' : 'text-white/78'}`}>
+                      <Icon size={18} />
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+              <div className="mt-6 rounded-2xl bg-white/8 p-3"><LogoutButton /></div>
+            </aside>
+          </div>
+        )}
+
         <section className="flex-1 overflow-hidden">
           <header className="sticky top-0 z-10 flex h-[74px] items-center justify-between border-b border-slate-200 bg-white/92 px-5 backdrop-blur lg:px-8">
             <div className="flex items-center gap-4">
-              <button className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 bg-white lg:hidden"><Menu size={20} /></button>
+              <button type="button" onClick={() => setMobileOpen(o => !o)} aria-label="Ouvrir le menu" className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 bg-white lg:hidden">{mobileOpen ? <X size={20} /> : <Menu size={20} />}</button>
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.24em] text-sankofa-red">Espace client</p>
                 <h1 className="text-xl font-black lg:text-2xl">{title}</h1>
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <div className="hidden items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 md:flex"><Search size={18} className="text-slate-400" /><span className="text-sm text-slate-400">Rechercher...</span></div>
-              <button className="relative grid h-11 w-11 place-items-center rounded-2xl border border-slate-200 bg-white"><Bell size={19} /><span className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full bg-sankofa-red" /></button>
               <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2">
                 <div className="grid h-9 w-9 place-items-center rounded-full bg-sankofa-blue text-sm font-black text-white">{(user?.firstName?.[0] || 'C')}{(user?.lastName?.[0] || '')}</div>
                 <div className="hidden leading-tight sm:block"><p className="text-sm font-black">{user?.firstName || 'Client'} {user?.lastName || ''}</p><p className="text-xs text-slate-500">Client Sankofa Afrik</p></div>

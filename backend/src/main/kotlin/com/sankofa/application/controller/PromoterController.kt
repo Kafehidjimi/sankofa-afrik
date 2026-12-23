@@ -1,12 +1,16 @@
 package com.sankofa.api
 
+import jakarta.annotation.security.RolesAllowed
+import com.sankofa.application.security.Roles
+import jakarta.annotation.security.PermitAll
+
 import com.sankofa.application.dto.request.PromoterRequest
 import com.sankofa.application.service.PromoterService
-import jakarta.annotation.security.RolesAllowed
 import jakarta.ws.rs.*
 import jakarta.ws.rs.core.MediaType
 import java.util.UUID
 
+@RolesAllowed(Roles.SUPER_ADMIN, Roles.ADMIN)
 @Path("/api/promoters")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
@@ -14,22 +18,20 @@ class PromoterController(
     private val service: PromoterService
 ) {
 
+    @PermitAll
     @GET
-    @RolesAllowed("ADMIN", "SUPER_ADMIN")
     fun list() = service.list()
 
+    @PermitAll
     @GET
     @Path("/{id}")
-    @RolesAllowed("ADMIN", "SUPER_ADMIN")
     fun get(@PathParam("id") id: UUID) = service.get(id)
 
     @POST
-    @RolesAllowed("ADMIN", "SUPER_ADMIN")
     fun create(request: PromoterRequest) = service.create(request)
 
     @PUT
     @Path("/{id}")
-    @RolesAllowed("ADMIN", "SUPER_ADMIN")
     fun update(
         @PathParam("id") id: UUID,
         request: PromoterRequest

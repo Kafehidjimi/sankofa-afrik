@@ -2,9 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { Menu, X } from 'lucide-react';
 import {
   BarChart3,
-  Bell,
+  
   Building2,
   CreditCard,
   FileCheck2,
@@ -14,7 +16,7 @@ import {
   Home,
   LogOut,
   PiggyBank,
-  Search,
+  
   Settings,
   ShieldCheck,
   Users,
@@ -42,12 +44,15 @@ const menu = [
   { label: 'Support', href: '/admin/support', icon: HelpCircle },
   { label: 'Comptabilité', href: '/admin/accounting', icon: CreditCard },
   { label: 'CMS Site', href: '/admin/cms', icon: FileCheck2 },
+  { label: 'Photos du site', href: '/admin/cms/photos', icon: FileCheck2 },
   { label: 'Audit', href: '/admin/audit', icon: ShieldCheck },
   { label: 'Paramètres', href: '/admin/settings', icon: Settings },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  useEffect(() => { setMobileOpen(false); }, [pathname]);
 
   function logout() {
     localStorage.removeItem('sankofa_user');
@@ -98,25 +103,41 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </button>
         </aside>
 
+        {mobileOpen && (
+          <div className="fixed inset-0 z-40 lg:hidden" onClick={() => setMobileOpen(false)}>
+            <div className="absolute inset-0 bg-black/40" />
+            <aside className="sidebar-dark absolute left-0 top-0 flex h-full w-[260px] flex-col overflow-y-auto px-4 py-5 text-white" onClick={e => e.stopPropagation()}>
+              <nav className="space-y-1">
+                {menu.map((item) => {
+                  const Icon = item.icon;
+                  const active = pathname === item.href || pathname.startsWith(item.href + '/');
+                  return (
+                    <Link key={item.label} href={item.href} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold ${active ? 'bg-white/12 text-white' : 'text-white/78'}`}>
+                      <Icon size={18} />
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+              <button onClick={logout} className="mt-6 flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-black text-white/90 hover:bg-white/10">
+                <LogOut size={18} /> Déconnexion
+              </button>
+            </aside>
+          </div>
+        )}
+
         <section className="flex-1 overflow-hidden">
           <header className="sticky top-0 z-10 flex h-[74px] items-center justify-between border-b border-slate-200 bg-white/92 px-5 backdrop-blur lg:px-8">
-            <div>
+            <div className="flex items-center gap-4">
+              <button type="button" onClick={() => setMobileOpen(o => !o)} aria-label="Ouvrir le menu" className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 bg-white lg:hidden">
+                {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+              </button>
               <p className="text-xs font-black uppercase tracking-[0.24em] text-sankofa-red">
                 Administration
               </p>
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="hidden items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 md:flex">
-                <Search size={18} className="text-slate-400" />
-                <span className="text-sm text-slate-400">Rechercher...</span>
-              </div>
-
-              <button className="relative grid h-11 w-11 place-items-center rounded-2xl border border-slate-200 bg-white">
-                <Bell size={19} />
-                <span className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full bg-sankofa-red" />
-              </button>
-
               <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2">
                 <div className="grid h-9 w-9 place-items-center rounded-full bg-sankofa-blue text-sm font-black text-white">
                   SA

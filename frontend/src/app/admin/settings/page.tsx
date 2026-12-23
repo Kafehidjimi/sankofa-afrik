@@ -45,8 +45,8 @@ const defaultSettings: AppSettings = {
   general: {
     siteName: 'SANKOFA AFR\'K',
     siteUrl: 'https://sankofaafrik.com',
-    supportEmail: 'contact@sankofaafrik.com',
-    supportPhone: '+225 07 00 00 00 00',
+    supportEmail: 'Sankofaafrik@gmail.com',
+    supportPhone: '+225 27 22 24 75 07',
     maintenanceMode: false,
   },
   payments: {
@@ -61,7 +61,7 @@ const defaultSettings: AppSettings = {
   notifications: {
     emailNotifications: true,
     smsNotifications: false,
-    adminAlertEmail: 'admin@sankofa.local',
+    adminAlertEmail: 'Sankofaafrik@gmail.com',
     newUserAlert: true,
     newPaymentAlert: true,
     kycAlert: true,
@@ -97,9 +97,16 @@ export default function AdminSettingsPage() {
     setLoading(true);
     try {
       const { data } = await api.get('/admin/settings');
-      setSettings(data || defaultSettings);
-    } catch {
+      const saved = (data || {}) as Partial<AppSettings>;
+      setSettings({
+        general:       { ...defaultSettings.general,       ...(saved.general || {}) },
+        payments:      { ...defaultSettings.payments,      ...(saved.payments || {}) },
+        notifications: { ...defaultSettings.notifications, ...(saved.notifications || {}) },
+        security:      { ...defaultSettings.security,      ...(saved.security || {}) },
+      });
+    } catch (err: any) {
       setSettings(defaultSettings);
+      notifyError(err?.response?.data?.message || 'Impossible de charger les paramètres enregistrés.');
     } finally {
       setLoading(false);
     }
@@ -112,8 +119,8 @@ export default function AdminSettingsPage() {
     try {
       await api.put('/admin/settings', settings);
       notify('Paramètres sauvegardés avec succès.');
-    } catch {
-      notify('Paramètres sauvegardés localement.');
+    } catch (err: any) {
+      notifyError(err?.response?.data?.message || "Les paramètres n'ont pas pu être enregistrés.");
     } finally {
       setSaving(false);
     }

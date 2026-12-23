@@ -1,7 +1,7 @@
 'use client';
 
 import Link from "next/link";
-import { Eye, Mail } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { login } from "@/features/auth/services/authService";
 import { redirectAfterLogin, saveSession } from "@/lib/auth";
@@ -9,6 +9,7 @@ import { redirectAfterLogin, saveSession } from "@/lib/auth";
 export default function LoginPage() {
   const [loginForm, setLoginForm] = useState({ email: "", password: "" });
   const [message, setMessage] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const submitLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -17,8 +18,12 @@ export default function LoginPage() {
       const res = await login(loginForm);
       saveSession(res.user, res.token);
       redirectAfterLogin(res.user);
-    } catch {
-      setMessage("Identifiants invalides ou serveur indisponible.");
+    } catch (err: any) {
+      if (!err?.response) {
+        setMessage("Serveur indisponible : le backend ne répond pas. Vérifiez qu'il est bien démarré, puis réessayez.");
+      } else {
+        setMessage(err.response.data?.message || "Email ou mot de passe incorrect.");
+      }
     }
   };
 
@@ -68,16 +73,20 @@ export default function LoginPage() {
                   <input
                     className="input pr-10"
                     placeholder="Entrez votre mot de passe"
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     value={loginForm.password}
                     onChange={e => setLoginForm({ ...loginForm, password: e.target.value })}
                   />
-                  <Eye className="absolute right-3 top-3 text-black/35" size={18}/>
+                  <button type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"} className="absolute right-3 top-3 text-black/35 hover:text-black/60">
+                    {showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}
+                  </button>
                 </div>
               </label>
 
-              <div className="text-right text-xs font-bold text-sankofa-green">
-                Mot de passe oublié ?
+              <div className="text-right text-xs font-bold">
+                <Link href="/contact" className="text-sankofa-green hover:underline">
+                  Mot de passe oublié ? Contactez-nous
+                </Link>
               </div>
 
               <button className="btn-primary w-full">
@@ -90,15 +99,6 @@ export default function LoginPage() {
                 </p>
               )}
 
-              <div className="text-center text-xs text-black/45">ou</div>
-
-              <button
-                type="button"
-                className="w-full rounded-xl border px-5 py-3 text-sm font-bold"
-              >
-                <Mail className="mr-2 inline" size={16}/>
-                Se connecter avec Google
-              </button>
             </form>
 
             <p className="mt-6 text-xs text-black/55">

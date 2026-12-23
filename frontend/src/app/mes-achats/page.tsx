@@ -98,8 +98,8 @@ export default function MesAchatsPage() {
       return;
     }
     getMyPurchases(user.email)
-      .then(data => setPurchases(data?.length ? data : fallbackPurchases))
-      .catch(() => setPurchases(fallbackPurchases))
+      .then(data => setPurchases(data || []))
+      .catch(() => setPurchases([]))
       .finally(() => setLoading(false));
   }, []);
 

@@ -1,5 +1,8 @@
 package com.sankofa.application.controller
 
+import jakarta.annotation.security.RolesAllowed
+import com.sankofa.application.security.Roles
+
 import com.sankofa.application.service.AccountingAccountRequest
 import com.sankofa.application.service.AccountingEntryRequest
 import com.sankofa.application.service.AccountingService
@@ -8,6 +11,7 @@ import jakarta.ws.rs.*
 import jakarta.ws.rs.core.MediaType
 import java.util.UUID
 
+@RolesAllowed(Roles.SUPER_ADMIN, Roles.ADMIN, Roles.ACCOUNTANT)
 @Path("/api/accounting")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)

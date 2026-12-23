@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { Footer } from "@/components/layout/Footer";
-import { api } from "@/lib/api";
+import { api, mediaUrl } from '@/lib/api';
 import Link from "next/link";
 
 export default function Page(){
@@ -11,7 +11,7 @@ export default function Page(){
  useEffect(()=>{api.get('/cms/pages/comment-ca-marche').then(r=>setPage(r.data)).catch(()=>setPage(null));},[]);
  return <><PublicHeader/><main className="sankofa-page">
   <section className="relative overflow-hidden bg-sankofa-navy py-24 text-white">
-   <div className="absolute inset-0 opacity-25 bg-cover bg-center" style={{backgroundImage:`url(${page?.imageUrl || 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?q=80&w=2000&auto=format&fit=crop'})`}} />
+   <div className="absolute inset-0 opacity-25 bg-cover bg-center" style={{backgroundImage:`url(${mediaUrl(page?.imageUrl) || 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?q=80&w=2000&auto=format&fit=crop'})`}} />
    <div className="full-shell relative z-10">
     <p className="text-xs font-black uppercase tracking-[0.35em] text-sankofa-red">Sankofa Afrik</p>
     <h1 className="mt-4 max-w-4xl text-5xl font-black">{page?.title || "Comment ça marche ?"}</h1>

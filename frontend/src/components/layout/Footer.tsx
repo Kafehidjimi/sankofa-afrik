@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { CONTACT } from '@/lib/contact';
 
 const navigation = [
   { label: 'Accueil', href: '/' },
@@ -93,23 +94,23 @@ export function Footer() {
               <p>
                 <span className="font-bold text-white">Téléphone :</span>
                 <br />
-                +225 27 22 24 75 07
+                {CONTACT.phone}
               </p>
 
               <p>
                 <span className="font-bold text-white">WhatsApp :</span>
                 <br />
-                +225 07 49 78 14 85
+                {CONTACT.whatsapp}
               </p>
 
               <p>
                 <span className="font-bold text-white">Email :</span>
                 <br />
                 <a
-                  href="mailto:Sankofaafrik@gmail.com"
+                  href={CONTACT.emailHref}
                   className="transition hover:text-white"
                 >
-                  Sankofaafrik@gmail.com
+                  {CONTACT.email}
                 </a>
               </p>
             </div>

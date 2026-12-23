@@ -408,15 +408,15 @@ class LegalDocumentService(
         }
         fun footer(pageIndex: Int): String = buildString {
             append("0.0 0.43 0.49 rg 42 60 511 1.5 re f\n")
-            append("BT /F1 7 Tf 50 45 Td (Contacts: +225 0585833345   Mail: Otchimouniangoran@gmail.com) Tj ET\n")
+            append("BT /F1 7 Tf 50 45 Td (Contacts: +225 27 22 24 75 07 / +225 07 49 78 14 85   Mail: Sankofaafrik@gmail.com) Tj ET\n")
             append("BT /F1 7 Tf 50 33 Td (2 plateaux vallon rue Emile boga doudou - immeuble Vanda RDC appartement 01) Tj ET\n")
             append("BT /F1 7 Tf 50 21 Td (SARL au Capital de 1.000.000 - RCCM : CI-ABJ-03-2023-B12-07271 - RCC : 2305716M) Tj ET\n")
             append("BT /F2 7 Tf 525 21 Td (${pageIndex + 1}/$totalPages) Tj ET\n")
         }
         fun header(isCover: Boolean): String = buildString {
             if (logo != null) append("q 285 0 0 54 48 760 cm /Logo Do Q\n") else append("BT /F2 28 Tf 52 775 Td (SANKOFA AFRIK) Tj ET\n")
-            append("BT /F1 7 Tf 382 797 Td (Contacts: +225 0585833345) Tj ET\n")
-            append("BT /F1 7 Tf 382 786 Td (Mail: Otchimouniangoran@gmail.com) Tj ET\n")
+            append("BT /F1 7 Tf 382 797 Td (Contacts: +225 27 22 24 75 07) Tj ET\n")
+            append("BT /F1 7 Tf 382 786 Td (Mail: Sankofaafrik@gmail.com) Tj ET\n")
             append("BT /F1 7 Tf 382 775 Td (2 plateaux vallon rue Emile boga doudou) Tj ET\n")
             append("BT /F1 7 Tf 382 764 Td (immeuble Vanda RDC appartement 01) Tj ET\n")
             append("BT /F1 7 Tf 382 753 Td (SARL au Capital de 1.000.000) Tj ET\n")

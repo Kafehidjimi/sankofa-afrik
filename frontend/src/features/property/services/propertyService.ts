@@ -52,16 +52,8 @@ export async function getMarketplaceProperties(params?: { q?: string; operationT
     const { data } = await api.get<Property[]>('/properties/marketplace', { params });
     return normalizeProperties(data);
   } catch {
-    let data = fallbackProperties;
-    if (params?.operationType) {
-      data = data.filter((p) => {
-        if (params.operationType === 'INVESTMENT') return p.operationType === 'INVESTMENT' || p.eligibleInvestissement === true;
-        if (params.operationType === 'COOWNERSHIP') return p.operationType === 'COOWNERSHIP' || p.eligibleCopropriete === true;
-        return p.operationType === params.operationType;
-      });
-    }
-    if (params?.q) data = data.filter((p) => `${p.title} ${p.description} ${p.city} ${p.district}`.toLowerCase().includes(params.q!.toLowerCase()));
-    return data;
+    // Pas de faux biens en ligne : si le serveur ne répond pas, la liste est vide.
+    return [];
   }
 }
 
@@ -70,7 +62,7 @@ export async function getFeaturedProperties(): Promise<Property[]> {
     const { data } = await api.get<Property[]>('/properties/featured');
     return normalizeProperties(data);
   } catch {
-    return normalizeProperties(fallbackProperties.filter((p) => p.isFeatured));
+    return [];
   }
 }
 
@@ -79,13 +71,7 @@ export async function getMarketplaceStats(): Promise<MarketplaceStats> {
     const { data } = await api.get<MarketplaceStats>('/properties/stats');
     return data;
   } catch {
-    return {
-      total: fallbackProperties.length,
-      directPurchase: fallbackProperties.filter((p) => p.operationType === 'DIRECT_PURCHASE').length,
-      coownership: fallbackProperties.filter((p) => p.operationType === 'COOWNERSHIP' || p.eligibleCopropriete === true).length,
-      investment: fallbackProperties.filter((p) => p.operationType === 'INVESTMENT' || p.eligibleInvestissement === true).length,
-      tontine: fallbackProperties.filter((p) => p.operationType === 'TONTINE').length,
-    };
+    return { total: 0, directPurchase: 0, coownership: 0, investment: 0, tontine: 0 };
   }
 }
 

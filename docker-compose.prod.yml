@@ -1,0 +1,43 @@
+# Mise en ligne sur le VPS : docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sankofa
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on: [postgres]
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/sankofa
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY}
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY}
+      SANKOFA_ADMIN_EMAIL: ${SANKOFA_ADMIN_EMAIL}
+      SANKOFA_ADMIN_PASSWORD: ${SANKOFA_ADMIN_PASSWORD}
+      SANKOFA_FRONTEND_URL: https://${DOMAIN},https://www.${DOMAIN}
+    volumes:
+      - uploads:/app/uploads
+    ports:
+      - "127.0.0.1:8090:8090"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: https://${DOMAIN}/api
+    restart: unless-stopped
+    depends_on: [backend]
+    ports:
+      - "127.0.0.1:3000:3000"
+
+volumes:
+  pgdata:
+  uploads:
